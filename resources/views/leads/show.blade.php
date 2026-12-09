@@ -3032,7 +3032,7 @@
                                 <div class="detail-row">
                                     <i class="mdi mdi-flash-outline row-icon"></i>
                                     <span class="label">Rate Type:</span>
-                                    <span class="value" id="pricingRateType">{{ $pricing?->rate_type === 'multi' ? 'Multi-Rate (Day/Evening/Night)' : 'Single-Rate' }}</span>
+                                    <span class="value" id="pricingRateType">{{ $pricing?->rate_type === 'multi' ? 'Multi-Rate (Day/Evening/Night/Weekend)' : 'Single-Rate' }}</span>
                                 </div>
 
                                 <div class="detail-row">
@@ -5740,7 +5740,7 @@
 
         document.getElementById(prefix + 'SingleEacWrap').style.display = isMulti ? 'none' : '';
 
-        ['DayWrap', 'EveningConsumptionWrap', 'NightConsumptionWrap', 'TotalEacDisplayWrap', 'NightRateWrap', 'EveningRateWrap']
+        ['DayWrap', 'EveningConsumptionWrap', 'NightConsumptionWrap', 'WeekendConsumptionWrap', 'TotalEacDisplayWrap', 'NightRateWrap', 'EveningRateWrap', 'WeekendRateWrap']
             .forEach(function (suffix) {
                 document.getElementById(prefix + suffix).style.display = isMulti ? '' : 'none';
             });
@@ -5823,29 +5823,39 @@
             const day = Number(d.day_consumption_kwh) || 0;
             const evening = Number(d.evening_consumption_kwh) || 0;
             const night = Number(d.night_consumption_kwh) || 0;
+            const weekend = Number(d.weekend_consumption_kwh) || 0;
             const dayBase = Number(d.unit_rate_pence) || 0;
             const eveningBase = Number(d.evening_unit_rate_pence) || 0;
             const nightBase = Number(d.night_unit_rate_pence) || 0;
+            const weekendBase = Number(d.weekend_unit_rate_pence) || 0;
 
             const dayRate = dayBase + uplift;
             const eveningRate = eveningBase + uplift;
             const nightRate = nightBase + uplift;
+            const weekendRate = weekendBase + uplift;
 
             const dayCost = (day * dayRate) / 100;
             const eveningCost = (evening * eveningRate) / 100;
             const nightCost = (night * nightRate) / 100;
+            // Optional band - mirrors LeadPricingCalculator: no weekend
+            // kWh, no weekend cost.
+            const weekendCost = weekend > 0 ? (weekend * weekendRate) / 100 : 0;
 
-            totalEac = day + evening + night;
-            total = dayCost + eveningCost + nightCost + standingCharge;
+            totalEac = day + evening + night + weekend;
+            total = dayCost + eveningCost + nightCost + weekendCost + standingCharge;
 
-            formula = 'Annual Spend = [(Day kWh x Day Rate) + (Evening kWh x Evening Rate) + (Night kWh x Night Rate)] / 100 + (SC p/day x 365 / 100)\n'
+            formula = `Annual Spend = [(Day kWh x Day Rate) + (Evening kWh x Evening Rate) + (Night kWh x Night Rate)${weekend > 0 ? ' + (Weekend kWh x Weekend Rate)' : ''}] / 100 + (SC p/day x 365 / 100)\n`
                 + `Day Rate incl. Uplift = ${formatPence(dayBase)} base + ${formatPence(uplift)} uplift = ${formatPence(dayRate)}/kWh\n`
                 + `Evening Rate incl. Uplift = ${formatPence(eveningBase)} base + ${formatPence(uplift)} uplift = ${formatPence(eveningRate)}/kWh\n`
-                + `Night Rate incl. Uplift = ${formatPence(nightBase)} base + ${formatPence(uplift)} uplift = ${formatPence(nightRate)}/kWh`;
+                + `Night Rate incl. Uplift = ${formatPence(nightBase)} base + ${formatPence(uplift)} uplift = ${formatPence(nightRate)}/kWh`
+                + (weekend > 0 ? `\nWeekend Rate incl. Uplift = ${formatPence(weekendBase)} base + ${formatPence(uplift)} uplift = ${formatPence(weekendRate)}/kWh` : '');
 
             lines.push({ label: `Day: ${formatKwh(day)} x ${formatPence(dayRate)}`, value: formatMoney(dayCost) });
             lines.push({ label: `Evening: ${formatKwh(evening)} x ${formatPence(eveningRate)}`, value: formatMoney(eveningCost) });
             lines.push({ label: `Night: ${formatKwh(night)} x ${formatPence(nightRate)}`, value: formatMoney(nightCost) });
+            if (weekend > 0) {
+                lines.push({ label: `Weekend: ${formatKwh(weekend)} x ${formatPence(weekendRate)}`, value: formatMoney(weekendCost) });
+            }
         } else {
             totalEac = Number(d.total_eac_kwh) || 0;
             const base = Number(d.unit_rate_pence) || 0;
@@ -5943,6 +5953,8 @@
             data.night_consumption_kwh = document.getElementById(prefix + 'NightConsumption').value;
             data.night_unit_rate_pence = document.getElementById(prefix + 'NightRate').value;
             data.evening_unit_rate_pence = document.getElementById(prefix + 'EveningRate').value;
+            data.weekend_consumption_kwh = document.getElementById(prefix + 'WeekendConsumption').value;
+            data.weekend_unit_rate_pence = document.getElementById(prefix + 'WeekendRate').value;
         } else {
             data.total_eac_kwh = document.getElementById(prefix + 'TotalEac').value;
         }
@@ -6047,7 +6059,7 @@
         document.getElementById('pricingSupplier').textContent = pricing.supplier?.name ?? '-';
 
         document.getElementById('pricingRateType').textContent = pricing.rate_type === 'multi'
-            ? 'Multi-Rate (Day/Evening/Night)'
+            ? 'Multi-Rate (Day/Evening/Night/Weekend)'
             : 'Single-Rate';
 
         document.getElementById('pricingContractTerm').textContent = contractTermLabel(pricing.contract_term_months);
@@ -6235,7 +6247,7 @@
         const lines = [
             ['Supplier', pricing.supplier?.name ?? '-'],
             ['MPAN / MPRN', @json($lead->mpan ?: ($lead->mprn ?: '-'))],
-            ['Rate Type', pricing.rate_type === 'multi' ? 'Multi-Rate (Day/Evening/Night)' : 'Single-Rate'],
+            ['Rate Type', pricing.rate_type === 'multi' ? 'Multi-Rate (Day/Evening/Night/Weekend)' : 'Single-Rate'],
             ['Contract Term', contractTermLabel(pricing.contract_term_months)],
             ['Total EAC', formatKwh(pricing.total_eac_kwh)],
             ...pricingRateDetailRows(pricing).map(([, label, value]) => [label, value]),
@@ -6332,6 +6344,8 @@
                     document.getElementById('editPricingNightConsumption').value = pricing.night_consumption_kwh;
                     document.getElementById('editPricingNightRate').value = pricing.night_unit_rate_pence;
                     document.getElementById('editPricingEveningRate').value = pricing.evening_unit_rate_pence;
+                    document.getElementById('editPricingWeekendConsumption').value = pricing.weekend_consumption_kwh ?? '';
+                    document.getElementById('editPricingWeekendRate').value = pricing.weekend_unit_rate_pence ?? '';
                 } else {
                     document.getElementById('editPricingTotalEac').value = pricing.total_eac_kwh;
                 }
@@ -6394,9 +6408,15 @@
             rows.push(['mdi-weather-sunny', 'Day Consumption', formatKwh(pricing.day_consumption_kwh)]);
             rows.push(['mdi-weather-sunset', 'Evening Consumption', formatKwh(pricing.evening_consumption_kwh)]);
             rows.push(['mdi-weather-night', 'Night Consumption', formatKwh(pricing.night_consumption_kwh)]);
+            if (pricing.weekend_consumption_kwh !== null && pricing.weekend_consumption_kwh !== undefined) {
+                rows.push(['mdi-calendar-weekend', 'Weekend Consumption', formatKwh(pricing.weekend_consumption_kwh)]);
+            }
             rows.push(['mdi-cash', 'Day Unit Rate', `${formatPence(pricing.unit_rate_pence)}/kWh`]);
             rows.push(['mdi-cash', 'Evening Unit Charge', `${formatPence(pricing.evening_unit_rate_pence)}/kWh`]);
             rows.push(['mdi-cash', 'Night Unit Charge', `${formatPence(pricing.night_unit_rate_pence)}/kWh`]);
+            if (pricing.weekend_unit_rate_pence !== null && pricing.weekend_unit_rate_pence !== undefined) {
+                rows.push(['mdi-cash', 'Weekend Unit Charge', `${formatPence(pricing.weekend_unit_rate_pence)}/kWh`]);
+            }
         } else {
             rows.push(['mdi-cash', 'Unit Rate', `${formatPence(pricing.unit_rate_pence)}/kWh`]);
         }
@@ -6425,7 +6445,7 @@
 
         return detailRowsHtml([
             ['mdi-domain', 'Supplier', escapeHtml(pricing.supplier?.name ?? '-')],
-            ['mdi-flash-outline', 'Rate Type', pricing.rate_type === 'multi' ? 'Multi-Rate (Day/Evening/Night)' : 'Single-Rate'],
+            ['mdi-flash-outline', 'Rate Type', pricing.rate_type === 'multi' ? 'Multi-Rate (Day/Evening/Night/Weekend)' : 'Single-Rate'],
             ['mdi-calendar-range-outline', 'Contract Term', contractTermLabel(pricing.contract_term_months)],
             ['mdi-lightning-bolt-outline', 'Total EAC', formatKwh(pricing.total_eac_kwh)],
             ...pricingRateDetailRows(pricing),
