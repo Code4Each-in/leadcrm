@@ -39,7 +39,7 @@
             <label for="{{ $prefix }}RateType">Rate Type</label>
             <select id="{{ $prefix }}RateType" class="form-control pricing-rate-type-select" style="width: 100%;" onchange="togglePricingRateFields('{{ $prefix }}')">
                 <option value="single">Single-Rate</option>
-                <option value="multi">Multi-Rate (Day / Evening / Night)</option>
+                <option value="multi">Multi-Rate (Day / Evening / Night / Weekend)</option>
             </select>
             <div class="invalid-feedback"></div>
         </div>
@@ -101,6 +101,14 @@
         </div>
     </div>
 
+    <div class="col-md-6 pricing-multi-only" id="{{ $prefix }}WeekendConsumptionWrap" style="display:none;">
+        <div class="form-group" data-field="weekend_consumption_kwh">
+            <label for="{{ $prefix }}WeekendConsumption">Weekend Consumption (kWh) <small class="text-muted">(optional)</small></label>
+            <input type="number" id="{{ $prefix }}WeekendConsumption" class="form-control" min="0" step="0.01" oninput="recalculatePricingPreview('{{ $prefix }}')">
+            <div class="invalid-feedback"></div>
+        </div>
+    </div>
+
     <div class="col-md-6 pricing-multi-only" id="{{ $prefix }}TotalEacDisplayWrap" style="display:none;">
         <div class="form-group">
             <label for="{{ $prefix }}TotalEacDisplay">Total EAC (calculated)</label>
@@ -136,6 +144,14 @@
         <div class="form-group" data-field="evening_unit_rate_pence">
             <label for="{{ $prefix }}EveningRate">Evening Unit Charge p/kWh</label>
             <input type="number" id="{{ $prefix }}EveningRate" class="form-control" min="0" step="0.0001" oninput="recalculatePricingPreview('{{ $prefix }}')">
+            <div class="invalid-feedback"></div>
+        </div>
+    </div>
+
+    <div class="col-md-6 pricing-multi-only" id="{{ $prefix }}WeekendRateWrap" style="display:none;">
+        <div class="form-group" data-field="weekend_unit_rate_pence">
+            <label for="{{ $prefix }}WeekendRate">Weekend Unit Charge p/kWh <small class="text-muted">(optional)</small></label>
+            <input type="number" id="{{ $prefix }}WeekendRate" class="form-control" min="0" step="0.0001" oninput="recalculatePricingPreview('{{ $prefix }}')">
             <div class="invalid-feedback"></div>
         </div>
     </div>
