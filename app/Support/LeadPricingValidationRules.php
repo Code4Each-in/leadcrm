@@ -79,8 +79,17 @@ class LeadPricingValidationRules
                 'min:0',
             ],
 
+            // Optional Weekend band (multi-rate only): a weekend
+            // consumption needs a weekend rate to be priced.
+            'weekend_unit_rate_pence' => [
+                'required_with:weekend_consumption_kwh',
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
             // Single-rate: entered directly. Multi-rate: recomputed
-            // server-side from the three consumption fields below, so
+            // server-side from the consumption fields below, so
             // this is only actually required for single-rate.
             'total_eac_kwh' => [
                 'required_if:rate_type,single',
@@ -105,6 +114,12 @@ class LeadPricingValidationRules
 
             'night_consumption_kwh' => [
                 'required_if:rate_type,multi',
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'weekend_consumption_kwh' => [
                 'nullable',
                 'numeric',
                 'min:0',
@@ -158,6 +173,9 @@ class LeadPricingValidationRules
 
             'night_consumption_kwh.required_if' =>
                 'Night consumption is required for a multi-rate contract.',
+
+            'weekend_unit_rate_pence.required_with' =>
+                'Weekend Unit Charge is required when Weekend consumption is entered.',
 
         ];
     }

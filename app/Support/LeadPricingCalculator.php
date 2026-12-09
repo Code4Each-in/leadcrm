@@ -19,8 +19,8 @@ namespace App\Support;
 class LeadPricingCalculator
 {
     /**
-     * Total EAC (kWh/year): the sum of the three consumption periods
-     * for a multi-rate contract, or the entered figure directly for
+     * Total EAC (kWh/year): the sum of the consumption periods (Day,
+     * Evening, Night and the optional Weekend) for a multi-rate contract, or the entered figure directly for
      * a single-rate contract.
      */
     public static function totalEac(array $data): float
@@ -28,7 +28,8 @@ class LeadPricingCalculator
         if (($data['rate_type'] ?? null) === 'multi') {
             return (float) ($data['day_consumption_kwh'] ?? 0)
                 + (float) ($data['evening_consumption_kwh'] ?? 0)
-                + (float) ($data['night_consumption_kwh'] ?? 0);
+                + (float) ($data['night_consumption_kwh'] ?? 0)
+                + (float) ($data['weekend_consumption_kwh'] ?? 0);
         }
 
         return (float) ($data['total_eac_kwh'] ?? 0);
@@ -70,8 +71,9 @@ class LeadPricingCalculator
      *
      * Multi-rate:
      *   [(Day kWh x Day Rate) + (Evening kWh x Evening Rate)
-     *     + (Night kWh x Night Rate)] / 100 + Annual Standing Charge
-     *   (each rate incl. Uplift)
+     *     + (Night kWh x Night Rate) + (Weekend kWh x Weekend Rate)] / 100
+     *     + Annual Standing Charge
+     *   (each rate incl. Uplift; Weekend is optional - empty counts as 0)
      *
      * Single-rate:
      *   Total EAC x (Unit Rate incl. Uplift / 100) + Annual Standing Charge
@@ -91,7 +93,14 @@ class LeadPricingCalculator
             $nightCost = (float) ($data['night_consumption_kwh'] ?? 0)
                 * self::customerRate((float) ($data['night_unit_rate_pence'] ?? 0), $uplift);
 
-            return self::penceToPounds($dayCost + $eveningCost + $nightCost) + $standingCharge;
+            // Optional band: no weekend consumption means no weekend
+            // cost, so uplift is never charged on an empty band.
+            $weekendKwh = (float) ($data['weekend_consumption_kwh'] ?? 0);
+            $weekendCost = $weekendKwh > 0
+                ? $weekendKwh * self::customerRate((float) ($data['weekend_unit_rate_pence'] ?? 0), $uplift)
+                : 0.0;
+
+            return self::penceToPounds($dayCost + $eveningCost + $nightCost + $weekendCost) + $standingCharge;
         }
 
         $customerRate = self::customerRate((float) ($data['unit_rate_pence'] ?? 0), $uplift);
