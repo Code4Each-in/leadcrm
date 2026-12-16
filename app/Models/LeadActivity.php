@@ -32,7 +32,39 @@ class LeadActivity extends Model
         self::DOCUMENT_TYPE_OTHER => 'Other',
     ];
 
+    /**
+     * NFS replaces the list above with its funding documents. "Other
+     * Documents" keeps the shared "other" key, and on NFS it needs a
+     * description as well as the document.
+     */
+    public const NFS_DOCUMENT_TYPES = [
+        'bank_statement' => 'Bank Statement',
+        'merchant_card_statement' => 'Merchant Card Statement',
+        'filed_accounts' => 'Filed Accounts',
+        'management_accounts' => 'Management Accounts',
+        'driving_license' => 'Driving License',
+        'passport' => 'Passport',
+        'utility_bill' => 'Utility Bill',
+        'personal_bank_statement' => 'Personal Bank Statement',
+        'personal_credit_card_statement' => 'Personal Credit Card Statement',
+        'vat_statement' => 'VAT Statement',
+        'ccj_clearance_letter' => 'CCJ Clearance Letter',
+        self::DOCUMENT_TYPE_OTHER => 'Other Documents',
+    ];
+
     protected $appends = ['document_type_label'];
+
+    /** The Document Type list offered on this lead's Notes & Documents. */
+    public static function documentTypesFor(Lead $lead): array
+    {
+        return $lead->isNfs() ? self::NFS_DOCUMENT_TYPES : self::DOCUMENT_TYPES;
+    }
+
+    /** NFS "Other Documents" needs a description with the document. */
+    public static function requiresDescription(Lead $lead, ?string $type): bool
+    {
+        return $lead->isNfs() && $type === self::DOCUMENT_TYPE_OTHER;
+    }
 
     /**
      * Only a text note - one typed under "Other" (or an older note with
@@ -47,7 +79,21 @@ class LeadActivity extends Model
 
     public function getDocumentTypeLabelAttribute(): ?string
     {
-        return $this->document_type ? (self::DOCUMENT_TYPES[$this->document_type] ?? null) : null;
+        if (!$this->document_type) {
+            return null;
+        }
+
+        // "Other" reads "Other Documents" on NFS - only when the lead is
+        // already loaded, so a feed never queries it per row.
+        if ($this->document_type === self::DOCUMENT_TYPE_OTHER
+            && $this->relationLoaded('lead') && $this->lead?->isNfs()) {
+            return self::NFS_DOCUMENT_TYPES[self::DOCUMENT_TYPE_OTHER];
+        }
+
+        // Older documents keep their label if the lead's list changed.
+        return self::DOCUMENT_TYPES[$this->document_type]
+            ?? self::NFS_DOCUMENT_TYPES[$this->document_type]
+            ?? null;
     }
 
     /**

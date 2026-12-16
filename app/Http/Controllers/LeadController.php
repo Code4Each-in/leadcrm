@@ -7,6 +7,7 @@ use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadAssignment;
 use App\Models\LeadReminder;
+use App\Models\Lender;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\User;
@@ -304,7 +305,7 @@ class LeadController extends Controller
             'expanded' => $wasPendingMultisite && !$lead->isDraft(),
             'message' => match (true) {
                 $lead->status === 'draft' => $this->draftSavedMessage($lead),
-                $alreadyInWorkflow => "Lead #{$lead->display_id} is already with " . ($lead->assignee?->name ?? 'an Account Manager') . '.',
+                $alreadyInWorkflow => "Lead #{$lead->display_id} is already with " . ($lead->assignee?->name ?? $lead->relabel('an Account Manager')) . '.',
                 $wasPendingMultisite => $this->batchPublishedMessage($lead),
                 default => $this->publishedMessage($lead),
             },
@@ -1000,17 +1001,44 @@ class LeadController extends Controller
         $stageAe = $showStaging ? $lead->aeCreator() : null;
         $stageOptions = $showStaging ? $this->stageOptions($lead, $user) : [];
 
+        // NFS Submitted / Funded: the lenders to pick from, when this
+        // user may move the lead to either stage.
+        $lenders = $canUpdateStage && collect($stageOptions)->contains(fn ($stages) => isset($stages[Lead::STATUS_SUBMITTED_TO_LENDERS]) || isset($stages[Lead::STATUS_FUNDED]))
+            ? Lender::ordered()->get(['id', 'name'])
+            : collect();
+
+        // Lenders Qualifying Calculator (NFS) - its own section; at Submitted
+        // only the lenders it found eligible can be picked.
+        $canViewLenderCalculator = $user->can('viewLenderCalculator', $lead);
+        $canUseLenderCalculator = $canViewLenderCalculator && $user->can('useLenderCalculator', $lead);
+        $lenderEligibility = $lead->isNfs() ? $lead->lenderEligibility() : collect();
+        $eligibleLenderIds = $lenderEligibility->where('eligible', true)->map(fn ($row) => $row['lender']->id)->values()->all();
+        if ($lead->hasLenderCalculation()) {
+            $lead->loadMissing('calculatorCheckedBy');
+        }
+
+        // Next Review Period (NFS) - its own section (LeadPolicy::viewNextReviews()).
+        $canViewNextReviews = $user->can('viewNextReviews', $lead);
+        $canAddNextReview = $canViewNextReviews && $user->can('addNextReview', $lead);
+        $nextReviews = $canViewNextReviews ? $lead->nextReviews()->with('creator:id,name')->get() : collect();
+
+        // What the Funding Manager has recorded so far (NFS).
+        if ($lead->isNfs()) {
+            $lead->loadMissing('submittedLenders', 'fundedLender');
+        }
+
         // Assign to AM: whoever may both move the lead to that stage and
         // assign it does the two together, in one modal - from the Lead
         // Stages card (picking Assign to AM) or the Assign button.
         $assignViaStage = $canAssign && $canUpdateStage && $accountManagers->isNotEmpty()
-            && in_array(Lead::STATUS_ASSIGN_TO_AM, Lead::selectableStagesFor($user, (int) $lead->product_id), true);
+            && in_array($lead->assignStage(), Lead::selectableStagesFor($user, (int) $lead->product_id), true);
 
         // A draft's own stage (Call Back / Awaiting Additional
         // Information / Lead Submitted to Pricing) - set by whoever may
         // edit the draft, its creator, through updateStatus() - the same
         // rules as the Save dialog on Edit.
-        $canSetDraftStage = $showStaging && $lead->isDraft() && $user->can('update', $lead);
+        // AU Savers only - an NFS draft has no draft stage.
+        $canSetDraftStage = $showStaging && $lead->requiresPricing() && $lead->isDraft() && $user->can('update', $lead);
 
         // The AE's own stages stay pickable-looking (Call Back / Awaiting
         // greyed out) while the lead is at Lead Submitted to Pricing;
@@ -1020,7 +1048,10 @@ class LeadController extends Controller
         // The AE gets the Lead Stages card only while their draft is at
         // Call Back / Awaiting Additional Information - once it's published,
         // whatever the stage, the header's current stage is all they see.
-        $showStagingCard = $showStaging && (!$user->isAe() || $lead->requiresReminderNote());
+        // The AE also gets it while the lead is handed back to them -
+        // what MIS needs, and the Edit link.
+        $showStagingCard = $showStaging && (!$user->isAe() || $lead->requiresReminderNote()
+            || ($lead->isReturnedToAe() && (int) $lead->created_by === $user->id));
 
         // Every stage change, newest first, for the Lead Stages section
         // (the same rows the Assignment History shows).
@@ -1037,6 +1068,20 @@ class LeadController extends Controller
         $canUploadContract = $canViewContracts && $user->can('uploadContract', $lead);
         $contractDocuments = $canViewContracts ? $lead->contractDocuments()->with('uploader:id,name')->get() : collect();
 
+        // Voice Log (NFS) - Admin / Super Admin / MIS / Account Manager play
+        // recordings; all but the Account Manager upload them
+        // (LeadPolicy::viewVoiceLogs() / uploadVoiceLog()).
+        $canViewVoiceLogs = $user->can('viewVoiceLogs', $lead);
+        $canUploadVoiceLog = $canViewVoiceLogs && $user->can('uploadVoiceLog', $lead);
+        $voiceLogs = $canViewVoiceLogs ? $lead->voiceLogs()->with('uploader:id,name')->get() : collect();
+
+        // Applicant & Address Details (NFS) - Admin / Super Admin /
+        // Funding Manager see it (not MIS); the assigned Funding Manager and Admin /
+        // Super Admin edit it (LeadPolicy::viewApplicants() / editApplicants()).
+        $canViewApplicants = $user->can('viewApplicants', $lead);
+        $canEditApplicants = $canViewApplicants && $user->can('editApplicants', $lead);
+        $applicants = $canViewApplicants ? $lead->applicants()->with('addresses')->get() : collect();
+
         // Lead Logs - Admin / Super Admin only.
         $canViewLogs = !$hideFromAe && $user->can('viewLogs', $lead);
 
@@ -1049,13 +1094,7 @@ class LeadController extends Controller
         // Who handed the lead back to its AE (Sent Back to AE / Meter
         // Information - Incorrect/Incomplete), when and why - shown in
         // the Lead Staging card and to the AE themselves.
-        $sentBack = $lead->isReturnedToAe()
-            ? LeadAssignment::where('lead_id', $lead->id)
-                ->where('action', LeadAssignment::ACTION_STAGE_CHANGED)
-                ->where('to_status', $lead->status)
-                ->latest('id')
-                ->first()
-            : null;
+        $sentBack = $this->workflow->returnRecord($lead);
         $isSentBackToMe = $sentBack && $lead->aeCreator()?->id === $user->id;
 
         // A lead on Hold keeps its last stage only in the history.
@@ -1103,11 +1142,14 @@ class LeadController extends Controller
                 'canSeeAssignment', 'canAssign', 'accountManagers',
                 'canSeeWorkflow', 'canViewPricing', 'canUpdateStatus',
                 'assignmentHistory',
-                'showStaging', 'canUpdateStage', 'stageAe', 'lastStage', 'stageOptions', 'stageHistory',
+                'showStaging', 'canUpdateStage', 'stageAe', 'lastStage', 'stageOptions', 'stageHistory', 'lenders', 'canViewLenderCalculator', 'canUseLenderCalculator', 'lenderEligibility', 'eligibleLenderIds',
+                'canViewNextReviews', 'canAddNextReview', 'nextReviews',
                 'assignViaStage',
                 'canSetDraftStage', 'aeAtSubmission',
                 'sentBack', 'isSentBackToMe',
                 'canViewContracts', 'canUploadContract', 'contractDocuments',
+                'canViewVoiceLogs', 'canUploadVoiceLog', 'voiceLogs',
+                'canViewApplicants', 'canEditApplicants', 'applicants',
                 'canViewLogs', 'hideFromAe',
                 'canViewReminders', 'canAddReminder',
                 'showStagingCard'
@@ -1128,8 +1170,8 @@ class LeadController extends Controller
         $validated = $request->validate([
             'account_manager_id' => ['required', 'integer'],
         ], [
-            'account_manager_id.required' => 'Please select an Account Manager.',
-            'account_manager_id.integer' => 'Please select a valid Account Manager.',
+            'account_manager_id.required' => $lead->relabel('Please select an Account Manager.'),
+            'account_manager_id.integer' => 'Please select a valid ' . $lead->amLabel() . '.',
         ]);
 
         $assigner = Auth::user();
@@ -1195,22 +1237,62 @@ class LeadController extends Controller
             'note' => ['required', 'string', 'max:1000'],
             // The Assign to AM modal: assign this Account Manager too.
             // Assign to AM itself is never set without one.
-            'account_manager_id' => ['nullable', 'integer', 'required_if:status,' . Lead::STATUS_ASSIGN_TO_AM],
+            'account_manager_id' => ['nullable', 'integer', 'required_if:status,' . implode(',', Lead::ASSIGN_STAGES)],
+            // Contract Live: CSD and CED, both required.
+            'contract_start_date' => ['nullable', 'required_if:status,' . Lead::STATUS_CONTRACT_LIVE, 'date'],
+            // CED can't be in the past (CSD can - the contract may have started already).
+            'contract_end_date' => ['nullable', 'required_if:status,' . Lead::STATUS_CONTRACT_LIVE, 'date', 'after_or_equal:today', 'after:contract_start_date'],
+            // NFS Submitted: the lenders it went to.
+            'lender_ids' => ['nullable', 'required_if:status,' . Lead::STATUS_SUBMITTED_TO_LENDERS, 'array'],
+            'lender_ids.*' => ['integer', 'exists:lenders,id'],
+            // NFS Funded: every funding detail.
+            'funded_date' => ['nullable', 'required_if:status,' . Lead::STATUS_FUNDED, 'date', 'before_or_equal:today'],
+            'funded_amount' => ['nullable', 'required_if:status,' . Lead::STATUS_FUNDED, 'numeric', 'gt:0', 'max:9999999999'],
+            'payback_amount' => ['nullable', 'required_if:status,' . Lead::STATUS_FUNDED, 'numeric', 'gt:0', 'max:9999999999'],
+            'loan_term_months' => ['nullable', 'required_if:status,' . Lead::STATUS_FUNDED, 'integer', 'min:1', 'max:600'],
+            'split_percent' => ['nullable', 'required_if:status,' . Lead::STATUS_FUNDED, 'numeric', 'min:0', 'max:100'],
+            'funded_lender_id' => ['nullable', 'required_if:status,' . Lead::STATUS_FUNDED, 'integer', 'exists:lenders,id'],
+            'expected_renewal_date' => ['nullable', 'required_if:status,' . Lead::STATUS_FUNDED, 'date', 'after:funded_date'],
         ], [
+            'lender_ids.required_if' => 'Please choose the lenders the application was submitted to.',
+            'lender_ids.*.exists' => 'Please choose lenders from the list.',
+            'funded_date.required_if' => 'Please enter the date funded.',
+            'funded_date.before_or_equal' => 'The date funded cannot be in the future.',
+            'funded_amount.required_if' => 'Please enter the amount funded.',
+            'funded_amount.gt' => 'The amount funded must be more than 0.',
+            'payback_amount.required_if' => 'Please enter the payback amount.',
+            'payback_amount.gt' => 'The payback amount must be more than 0.',
+            'loan_term_months.required_if' => 'Please enter the loan term (months).',
+            'loan_term_months.integer' => 'The loan term must be a whole number of months.',
+            'split_percent.required_if' => 'Please enter the split %.',
+            'split_percent.max' => 'The split % cannot be more than 100.',
+            'funded_lender_id.required_if' => 'Please choose the lender.',
+            'funded_lender_id.exists' => 'Please choose a lender from the list.',
+            'expected_renewal_date.required_if' => 'Please enter the expected renewal date.',
+            'expected_renewal_date.after' => 'The expected renewal date must be after the date funded.',
             'status.required' => 'Please choose a stage.',
+            'contract_start_date.required_if' => 'Please enter the Contract Start Date (CSD).',
+            'contract_start_date.date' => 'Please enter a valid Contract Start Date (CSD).',
+            'contract_end_date.required_if' => 'Please enter the Contract End Date (CED).',
+            'contract_end_date.date' => 'Please enter a valid Contract End Date (CED).',
+            'contract_end_date.after_or_equal' => 'The Contract End Date (CED) cannot be in the past.',
+            'contract_end_date.after' => 'The Contract End Date (CED) must be after the Contract Start Date (CSD).',
             'status.in' => 'Please choose a valid stage.',
-            'note.required' => $request->input('status') === Lead::STATUS_SENT_BACK
+            'note.required' => in_array($request->input('status'), Lead::SEND_BACK_STAGES, true)
                 ? 'Please enter the information the AE needs to provide.'
                 : 'Please enter the stage notes.',
-            'account_manager_id.required_if' => 'Please select an Account Manager.',
-            'account_manager_id.integer' => 'Please select a valid Account Manager.',
+            'account_manager_id.required_if' => $lead->relabel('Please select an Account Manager.'),
+            'account_manager_id.integer' => 'Please select a valid ' . $lead->amLabel() . '.',
         ]);
 
         if (filled($validated['account_manager_id'] ?? null)) {
             return $this->setStageAndAssign($lead, $validated);
         }
 
-        [$lead, $changed] = $this->workflow->setStage($lead, Auth::user(), $validated['status'], $validated['note'] ?? null);
+        [$lead, $changed] = $this->workflow->setStage($lead, Auth::user(), $validated['status'], $validated['note'] ?? null, [
+            'start' => $validated['contract_start_date'] ?? null,
+            'end' => $validated['contract_end_date'] ?? null,
+        ], Arr::only($validated, ['lender_ids', ...LeadWorkflowService::FUNDED_FIELDS]));
 
         $ae = $lead->aeCreator();
 
@@ -1445,7 +1527,8 @@ class LeadController extends Controller
             });
         }
 
-        $logs = $logs->get();
+        // Entries written before NFS renamed the roles read the same as new ones.
+        $logs = $logs->get()->each(fn ($log) => $log->description = $lead->relabel($log->description));
 
         return response()->json($logs);
     }

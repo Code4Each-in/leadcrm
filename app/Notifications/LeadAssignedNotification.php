@@ -52,7 +52,7 @@ class LeadAssignedNotification extends Notification
             'lead_name' => $this->lead->company_business_name ?? $this->lead->customer_name,
             'assigned_by_id' => $this->assigner->id,
             'assigned_by_name' => $this->assigner->name,
-            'assigned_by_role' => $this->assigner->role?->name,
+            'assigned_by_role' => $this->lead->roleLabel($this->assigner),
         ];
     }
 
@@ -92,7 +92,7 @@ class LeadAssignedNotification extends Notification
      */
     private function message(): string
     {
-        $role = $this->assigner->role?->name;
+        $role = $this->lead->roleLabel($this->assigner);
         $who = $role ? "{$this->assigner->name} ({$role})" : $this->assigner->name;
 
         $verb = $this->reassigned ? 'reassigned' : 'assigned';

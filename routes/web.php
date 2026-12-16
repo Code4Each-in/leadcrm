@@ -13,6 +13,11 @@ use App\Http\Controllers\CompaniesHouseController;
 use App\Http\Controllers\LeadActivityController;
 use App\Http\Controllers\LeadPricingController;
 use App\Http\Controllers\LeadContractController;
+use App\Http\Controllers\LeadVoiceLogController;
+use App\Http\Controllers\LeadQualificationController;
+use App\Http\Controllers\LenderEligibilityController;
+use App\Http\Controllers\LeadNextReviewController;
+use App\Http\Controllers\LeadApplicantController;
 use App\Http\Controllers\LeadPricingCsvController;
 use App\Http\Controllers\LoginLogController;
 use App\Http\Controllers\NotificationController;
@@ -296,6 +301,43 @@ Route::middleware(['auth', 'active', 'session.timeout'])->group(function () {
     // View a contract document (inline only - no download).
     Route::get('/lead-contracts/{document}', [LeadContractController::class, 'show'])
         ->name('lead-contracts.show');
+
+    // NFS qualification: MIS sends a lead that doesn't qualify back to
+    // its Funding Specialist, who resubmits it once reworked.
+    Route::post('/leads/{lead}/not-qualified', [LeadQualificationController::class, 'notQualified'])
+        ->name('leads.notQualified');
+
+    Route::post('/leads/{lead}/resubmit', [LeadQualificationController::class, 'resubmit'])
+        ->name('leads.resubmit');
+
+    // Applicant & Address Details (NFS): the Funding Manager (or Admin /
+    // Super Admin) saves the applicant, other owners / directors and
+    // their 3-year address history.
+    Route::put('/leads/{lead}/applicants', [LeadApplicantController::class, 'update'])
+        ->name('leads.applicants.update');
+
+    // Voice Log (NFS): call recordings - Admin / Super Admin / MIS /
+    // Account Manager upload and play them.
+    Route::post('/leads/{lead}/voice-logs', [LeadVoiceLogController::class, 'store'])
+        ->name('leads.voice-logs.store');
+
+    // Stream a recording for the in-page player.
+    Route::get('/lead-voice-logs/{voiceLog}', [LeadVoiceLogController::class, 'show'])
+        ->name('lead-voice-logs.show');
+
+    // Next Review Period (NFS): the date to look at the lead again - the
+    // user who set it is reminded on that date (NextReviewReminderService).
+    Route::post('/leads/{lead}/next-reviews', [LeadNextReviewController::class, 'store'])
+        ->name('leads.next-reviews.store');
+
+    // (LeadPolicy::deleteNextReview() checks the entry is the lead's.)
+    Route::delete('/leads/{lead}/next-reviews/{review}', [LeadNextReviewController::class, 'destroy'])
+        ->name('leads.next-reviews.destroy');
+
+    // Lenders Qualifying Calculator (NFS): the lenders the customer
+    // qualifies for, before the Funding Manager picks where to submit.
+    Route::post('/leads/{lead}/eligible-lenders', [LenderEligibilityController::class, 'check'])
+        ->name('leads.eligibleLenders');
 
     // Lead Staging (AU Savers): MIS / Admin / Super Admin / the
     // Account Manager holding the lead set the lead's stage.
