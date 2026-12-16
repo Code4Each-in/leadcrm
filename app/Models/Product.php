@@ -14,6 +14,8 @@ class Product extends Model
      * comparison, matching the app's move to id-based checks
      * elsewhere (see config/roles.php).
      */
+    public const NFS_ID = 1;
+
     public const AU_SAVERS_ID = 3;
 
     protected $fillable = [

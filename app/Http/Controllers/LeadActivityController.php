@@ -7,11 +7,13 @@ use App\Models\LeadActivity;
 use App\Models\LeadAssignment;
 use App\Services\LeadLogger;
 use App\Services\LeadWorkflowService;
+use App\Support\HtmlSanitizer;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class LeadActivityController extends Controller
 {
@@ -32,7 +34,11 @@ class LeadActivityController extends Controller
             });
         }
 
-        return response()->json($activities->get());
+        // The lead is set on each row (and hidden from the JSON) so the
+        // Document Type label can read "Other Documents" on NFS.
+        return response()->json(
+            $activities->get()->each(fn ($activity) => $activity->setRelation('lead', $lead)->makeHidden('lead'))
+        );
     }
 
     public function store(Request $request, Lead $lead)
@@ -41,15 +47,34 @@ class LeadActivityController extends Controller
 
         // Every entry is a document of a given type - Other included.
         // Typed notes are no longer added here (any text posted is
-        // ignored); workflow notes are written by LeadWorkflowService.
+        // ignored), except NFS "Other Documents", which needs a
+        // description with its document. Workflow notes are written by
+        // LeadWorkflowService.
+        $needsDescription = LeadActivity::requiresDescription($lead, $request->input('document_type'));
+
         $request->validate([
-            'document_type' => ['required', Rule::in(array_keys(LeadActivity::DOCUMENT_TYPES))],
+            'document_type' => ['required', Rule::in(array_keys(LeadActivity::documentTypesFor($lead)))],
             'file'          => ['required', 'file', 'max:10240'],
+            'content'       => [Rule::requiredIf($needsDescription), 'nullable', 'string', 'max:20000'],
         ], [
             'document_type.required' => 'Please select a document type.',
             'document_type.in'       => 'Please select a valid document type.',
             'file.required'          => 'Please choose a document to upload.',
+            'content.required'       => 'Please enter the description for Other Documents.',
+            'content.max'            => 'The description is too long.',
         ]);
+
+        $content = null;
+
+        if ($needsDescription) {
+            $content = HtmlSanitizer::clean($request->input('content'));
+
+            if (HtmlSanitizer::isBlank($content)) {
+                throw ValidationException::withMessages([
+                    'content' => 'Please enter the description for Other Documents.',
+                ]);
+            }
+        }
 
         $file = $request->file('file');
 
@@ -57,7 +82,7 @@ class LeadActivityController extends Controller
             'lead_id'       => $lead->id,
             'created_by'    => Auth::id(),
             'document_type' => $request->input('document_type'),
-            'content'       => null,
+            'content'       => $content,
             'original_name' => $file->getClientOriginalName(),
             'file_path'     => $file->store('lead-documents/' . $lead->id, 'public'),
             'file_type'     => $file->getClientMimeType(),
@@ -65,6 +90,7 @@ class LeadActivityController extends Controller
         ];
 
         $activity = LeadActivity::create($data);
+        $activity->setRelation('lead', $lead)->makeHidden('lead');
 
         LeadLogger::activityCreated($lead, $activity);
 
@@ -89,10 +115,17 @@ class LeadActivityController extends Controller
         }
 
         $request->validate([
-            'content' => 'required|string',
+            'content' => 'required|string|max:20000',
         ]);
 
-        $activity->update(['content' => $request->content]);
+        $content = HtmlSanitizer::clean($request->input('content'));
+
+        if (HtmlSanitizer::isBlank($content)) {
+            throw ValidationException::withMessages(['content' => 'Note cannot be empty.']);
+        }
+
+        $activity->update(['content' => $content]);
+        $activity->makeHidden('lead');
 
         LeadLogger::activityUpdated($activity);
 

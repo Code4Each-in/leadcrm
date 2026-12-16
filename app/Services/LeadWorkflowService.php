@@ -6,10 +6,12 @@ use App\Models\Lead;
 use App\Models\LeadActivity;
 use App\Models\LeadAssignment;
 use App\Models\LeadPricing;
+use App\Models\Lender;
 use App\Models\User;
 use App\Notifications\LeadAssignedNotification;
 use App\Notifications\LeadPublishedNotification;
 use App\Notifications\LeadWorkflowNotification;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -101,7 +103,7 @@ class LeadWorkflowService
 
             if (!$am) {
                 throw ValidationException::withMessages([
-                    'account_manager_id' => 'Please select an active Account Manager with access to this lead\'s product.',
+                    'account_manager_id' => 'Please select an active ' . $lead->amLabel() . ' with access to this lead\'s product.',
                 ]);
             }
 
@@ -132,7 +134,13 @@ class LeadWorkflowService
                 'am_assigned_at' => now(),
                 // A reassigned lead keeps its Lead Staging stage - the
                 // new Account Manager picks the journey up where it is.
-                'status' => $lead->isStaged() ? $lead->status : Lead::STATUS_WITH_ACCOUNT_MANAGER,
+                // NFS: a lead still at Assigned to MIS moves to Lead
+                // Assigned to FM, however it was assigned.
+                'status' => match (true) {
+                    $lead->isNfs() && $lead->status === Lead::STATUS_ASSIGNED_TO_MIS => Lead::STATUS_ASSIGNED_TO_FM,
+                    $lead->isStaged() => $lead->status,
+                    default => Lead::STATUS_WITH_ACCOUNT_MANAGER,
+                },
             ]);
 
             LeadLogger::leadAssigned($lead, $am, $previousOwner);
@@ -415,7 +423,7 @@ class LeadWorkflowService
             // From any Account Manager stage (Lead::accountManagerActiveStatuses()
             // - the stages are managed, so not a constant), and Hold when from_hold.
             $from = [...Lead::accountManagerActiveStatuses(), ...($config['from_hold'] ? [Lead::STATUS_HOLD] : [])];
-            $this->assertStatus($lead, $from, $config['message'], 'status');
+            $this->assertStatus($lead, $from, $lead->relabel($config['message']), 'status');
 
             $fromStatus = $lead->status;
 
@@ -470,9 +478,23 @@ class LeadWorkflowService
      * lead (see revisionRecipient()). Every change is also announced to
      * everyone else linked to the lead (see stageNotifier()).
      *
+     * "Contract Live" needs the CSD and CED ($contractDates: start /
+     * end, Y-m-d), saved on the lead with the stage change.
+     *
+     * NFS "Submitted" needs the lenders the application went to
+     * ($details['lender_ids'] - added to the lead's lenders), each one
+     * eligible by the lead's saved Lenders Qualifying Calculator
+     * (Lead::eligibleLenderIds()), "Funded"
+     * the funding details ($details: funded_date, funded_amount,
+     * payback_amount, loan_term_months, split_percent, funded_lender_id,
+     * expected_renewal_date) - both checked by LeadController::setStage()
+     * and written to the stage note too.
+     *
+     * @param  array{start?: ?string, end?: ?string}  $contractDates
+     * @param  array<string, mixed>  $details
      * @return array{0: Lead, 1: bool} lead, whether anything changed
      */
-    public function setStage(Lead $lead, User $actor, string $stage, ?string $note = null): array
+    public function setStage(Lead $lead, User $actor, string $stage, ?string $note = null, array $contractDates = [], array $details = []): array
     {
         if (!in_array($stage, Lead::stageStatuses(), true)) {
             throw ValidationException::withMessages(['status' => 'Please choose a valid stage.']);
@@ -485,9 +507,55 @@ class LeadWorkflowService
             ]);
         }
 
+        if ($stage === Lead::STATUS_CONTRACT_LIVE) {
+            $errors = array_filter([
+                'contract_start_date' => blank($contractDates['start'] ?? null) ? 'Please enter the Contract Start Date (CSD).' : null,
+                'contract_end_date' => blank($contractDates['end'] ?? null) ? 'Please enter the Contract End Date (CED).' : null,
+            ]);
+
+            if ($errors) {
+                throw ValidationException::withMessages($errors);
+            }
+        }
+
+        $lenderIds = array_values(array_unique(array_map('intval', $details['lender_ids'] ?? [])));
+        $lenders = $stage === Lead::STATUS_SUBMITTED_TO_LENDERS ? Lender::whereIn('id', $lenderIds)->ordered()->get() : collect();
+
+        if ($stage === Lead::STATUS_SUBMITTED_TO_LENDERS && $lenders->isEmpty()) {
+            throw ValidationException::withMessages(['lender_ids' => 'Please choose the lenders the application was submitted to.']);
+        }
+
+        $calculator = null;
+
+        if ($stage === Lead::STATUS_SUBMITTED_TO_LENDERS) {
+            $current = $lead->fresh();
+
+            if (!$current->hasLenderCalculation()) {
+                throw ValidationException::withMessages(['lender_ids' => 'Please check the eligible lenders with the Lenders Qualifying Calculator first.']);
+            }
+
+            $calculator = $current->lenderCalculationSummary();
+            $eligibleIds = $current->eligibleLenderIds();
+            $ineligible = $lenders->reject(fn (Lender $lender) => in_array($lender->id, $eligibleIds, true));
+
+            if ($ineligible->isNotEmpty()) {
+                throw ValidationException::withMessages([
+                    'lender_ids' => 'Not eligible for these details: ' . $ineligible->pluck('name')->implode(', ') . '.',
+                ]);
+            }
+        }
+
+        $funded = $stage === Lead::STATUS_FUNDED ? Arr::only($details, self::FUNDED_FIELDS) : [];
+
+        if ($stage === Lead::STATUS_FUNDED && count(array_filter($funded, 'filled')) !== count(self::FUNDED_FIELDS)) {
+            throw ValidationException::withMessages(['funded_date' => 'Please enter all the funding details.']);
+        }
+
+        $note = $this->noteWithDetails($note, $lenders, $funded, $calculator);
+
         $notify = null;
 
-        [$lead, $changed] = $this->transaction($lead, function (Lead $lead) use ($actor, $stage, $note, &$notify) {
+        [$lead, $changed] = $this->transaction($lead, function (Lead $lead) use ($actor, $stage, $note, $contractDates, $lenders, $funded, &$notify) {
 
             if (!$lead->canChangeStage()) {
                 throw ValidationException::withMessages([
@@ -507,12 +575,12 @@ class LeadWorkflowService
             // AE when there is one; Sent Back to AE requires one.
             $ae = $stage === Lead::STATUS_METER_INFO_INCORRECT ? $lead->aeCreator() : null;
 
-            if ($stage === Lead::STATUS_SENT_BACK) {
+            if (in_array($stage, Lead::SEND_BACK_STAGES, true)) {
                 $ae = $lead->aeCreator();
 
                 if (!$ae) {
                     throw ValidationException::withMessages([
-                        'status' => 'This lead was not created by an Account Executive, so it cannot be sent back to one.',
+                        'status' => $lead->relabel('This lead was not created by an Account Executive, so it cannot be sent back to one.'),
                     ]);
                 }
 
@@ -521,6 +589,30 @@ class LeadWorkflowService
                         'note' => 'Please enter the information the AE needs to provide.',
                     ]);
                 }
+            }
+
+            if ($stage === Lead::STATUS_CONTRACT_LIVE) {
+                $lead->fill([
+                    'contract_start_date' => $contractDates['start'],
+                    'contract_end_date' => $contractDates['end'],
+                ]);
+
+                // New dates - the renewal reminder is due again for them.
+                if ($lead->isDirty(['contract_start_date', 'contract_end_date'])) {
+                    $lead->renewal_reminder_sent_at = null;
+                }
+
+                $lead->saveQuietly();
+            }
+
+            if ($lenders->isNotEmpty()) {
+                $lead->submittedLenders()->syncWithoutDetaching(
+                    $lenders->mapWithKeys(fn (Lender $lender) => [$lender->id => ['submitted_by' => $actor->id]])->all()
+                );
+            }
+
+            if ($funded) {
+                $lead->forceFill($funded)->saveQuietly();
             }
 
             $fromStatus = $this->applyStage($lead, $actor, $stage, $note);
@@ -546,6 +638,57 @@ class LeadWorkflowService
         return [$lead, $changed];
     }
 
+    /** The NFS "Funded" stage's details - leads columns. */
+    public const FUNDED_FIELDS = [
+        'funded_date',
+        'funded_amount',
+        'payback_amount',
+        'loan_term_months',
+        'split_percent',
+        'funded_lender_id',
+        'expected_renewal_date',
+    ];
+
+    /**
+     * The stage note with the stage's details appended (the lenders
+     * submitted to, the funding details), so Notes & Documents and the
+     * stage history say what was recorded.
+     *
+     * @param  Collection<int, Lender>  $lenders
+     * @param  array<string, mixed>  $funded
+     */
+    private function noteWithDetails(?string $note, Collection $lenders, array $funded, ?string $calculator = null): ?string
+    {
+        $lines = [];
+
+        if ($calculator) {
+            $lines[] = 'Calculator: ' . $calculator;
+        }
+
+        if ($lenders->isNotEmpty()) {
+            $lines[] = 'Lenders: ' . $lenders->pluck('name')->implode(', ');
+        }
+
+        if ($funded) {
+            $money = fn ($value) => '£' . number_format((float) $value, 2);
+            $date = fn ($value) => \Illuminate\Support\Carbon::parse($value)->format('d M Y');
+
+            $lines[] = 'Date Funded: ' . $date($funded['funded_date']);
+            $lines[] = 'Amount Funded: ' . $money($funded['funded_amount']);
+            $lines[] = 'Payback Amount: ' . $money($funded['payback_amount']);
+            $lines[] = 'Loan Term: ' . (int) $funded['loan_term_months'] . ' months';
+            $lines[] = 'Split: ' . rtrim(rtrim(number_format((float) $funded['split_percent'], 2), '0'), '.') . '%';
+            $lines[] = 'Lender: ' . (Lender::find($funded['funded_lender_id'])?->name ?? '-');
+            $lines[] = 'Expected Renewal Date: ' . $date($funded['expected_renewal_date']);
+        }
+
+        if (!$lines) {
+            return $note;
+        }
+
+        return trim(trim((string) $note) . "\n\n" . implode("\n", $lines));
+    }
+
     /**
      * The lead page's Assign to AM modal: a stage change and an Account
      * Manager assignment in one go. The Account Manager is checked
@@ -559,7 +702,7 @@ class LeadWorkflowService
     {
         if (!$this->assignableAccountManagers($lead)->contains('id', $accountManagerId)) {
             throw ValidationException::withMessages([
-                'account_manager_id' => 'Please select an active Account Manager with access to this lead\'s product.',
+                'account_manager_id' => 'Please select an active ' . $lead->amLabel() . ' with access to this lead\'s product.',
             ]);
         }
 
@@ -567,6 +710,117 @@ class LeadWorkflowService
         [$lead, $am, $assigned] = $this->assignToAccountManager($lead, $accountManagerId, $actor);
 
         return [$lead, $am, $stageChanged, $assigned];
+    }
+
+    /**
+     * NFS qualification: MIS (or Admin / Super Admin) reviewed an Open
+     * lead and its voice log and it doesn't qualify - it goes back to
+     * its Funding Specialist (the AE who created it) to work on again,
+     * with the reason. They may edit it until they resubmit it
+     * (resubmitToMis()). A qualifying lead is simply assigned to a
+     * Funding Manager instead (assignToAccountManager()).
+     */
+    public function sendBackNotQualified(Lead $lead, User $actor, string $note): Lead
+    {
+        $notify = null;
+
+        $lead = $this->transaction($lead, function (Lead $lead) use ($actor, $note, &$notify) {
+            if (!$lead->awaitsQualification()) {
+                throw ValidationException::withMessages([
+                    'note' => 'Only an Open lead can be sent back as not qualified.',
+                ]);
+            }
+
+            $ae = $lead->aeCreator();
+
+            if (!$ae) {
+                throw ValidationException::withMessages([
+                    'note' => $lead->relabel('This lead was not created by an Account Executive, so it cannot be sent back to one.'),
+                ]);
+            }
+
+            $fromStatus = $lead->status;
+
+            // Quietly - logged below, not by the observer's generic entry.
+            $lead->updateQuietly(['status' => Lead::STATUS_SENT_BACK]);
+
+            LeadLogger::leadNotQualified($lead, $ae, $note);
+
+            $this->record($lead, LeadAssignment::ACTION_SENT_BACK, $actor, null, $ae, $fromStatus, Lead::STATUS_SENT_BACK, $note);
+            $this->recordNote($lead, $actor, LeadAssignment::ACTION_SENT_BACK, $lead->relabel('Not Qualified - Sent Back to AE'), $note, true);
+
+            $notify = fn () => $ae->notify(new LeadWorkflowNotification($lead, $actor, LeadWorkflowNotification::EVENT_SENT_BACK_TO_AE, $note));
+
+            return $lead;
+        });
+
+        $this->dispatch($notify);
+
+        return $lead;
+    }
+
+    /**
+     * NFS: the Funding Specialist sends a lead MIS sent back to them
+     * (not qualified) to MIS again - it is Open once more, and whoever
+     * sent it back is told to review it.
+     */
+    public function resubmitToMis(Lead $lead, User $ae, ?string $note = null): Lead
+    {
+        $notify = null;
+
+        $lead = $this->transaction($lead, function (Lead $lead) use ($ae, $note, &$notify) {
+            if (!$lead->isNfs() || !$lead->isSentBackToAe()) {
+                throw ValidationException::withMessages([
+                    'note' => 'Only a lead that was sent back to you can be resubmitted.',
+                ]);
+            }
+
+            $sentBack = $this->returnRecord($lead);
+            $sender = $sentBack?->performed_by ? User::withTrashed()->find($sentBack->performed_by) : null;
+
+            $lead->updateQuietly(['status' => Lead::STATUS_PUBLISHED]);
+
+            LeadLogger::leadResubmitted($lead, $note);
+
+            $this->record($lead, LeadAssignment::ACTION_RESUBMITTED, $ae, $ae, $sender, Lead::STATUS_SENT_BACK, Lead::STATUS_PUBLISHED, $note);
+            $this->recordNote($lead, $ae, LeadAssignment::ACTION_RESUBMITTED, 'Resubmitted to MIS', $note);
+
+            if (!$sender || $sender->trashed() || (int) $sender->status !== 1) {
+                LeadLogger::aeResponseNotDelivered($lead, $ae, $sender);
+
+                return $lead;
+            }
+
+            $notify = fn () => $sender->notify(new LeadWorkflowNotification($lead, $ae, LeadWorkflowNotification::EVENT_RESUBMITTED, $note));
+
+            return $lead;
+        });
+
+        $this->dispatch($notify);
+
+        return $lead;
+    }
+
+    /**
+     * The history row that handed the lead back to its AE at its
+     * current status - a Lead Staging stage change (AU Savers) or an
+     * NFS "not qualified" send-back. Null when it isn't with its AE.
+     */
+    public function returnRecord(Lead $lead): ?LeadAssignment
+    {
+        if (!$lead->isReturnedToAe()) {
+            return null;
+        }
+
+        return LeadAssignment::where('lead_id', $lead->id)
+            // An NFS lead sent back before its MIS stages existed has a
+            // "sent back" row; every other return is a stage change.
+            ->where('action', $lead->isNfs() && $lead->status === Lead::STATUS_SENT_BACK
+                ? LeadAssignment::ACTION_SENT_BACK
+                : LeadAssignment::ACTION_STAGE_CHANGED)
+            ->where('to_status', $lead->status)
+            ->latest('id')
+            ->first();
     }
 
     /**
@@ -614,11 +868,7 @@ class LeadWorkflowService
             return;
         }
 
-        $senderId = LeadAssignment::where('lead_id', $lead->id)
-            ->where('action', LeadAssignment::ACTION_STAGE_CHANGED)
-            ->where('to_status', $lead->status)
-            ->latest('id')
-            ->value('performed_by');
+        $senderId = $this->returnRecord($lead)?->performed_by;
 
         $sender = $senderId ? User::withTrashed()->find($senderId) : null;
 
@@ -813,7 +1063,7 @@ class LeadWorkflowService
             return;
         }
 
-        $role = $actor->role?->name;
+        $role = $lead->roleLabel($actor);
         $who = e($actor->name) . ($role ? ' (' . e($role) . ')' : '');
 
         LeadActivity::create([

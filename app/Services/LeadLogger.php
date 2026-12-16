@@ -42,7 +42,8 @@ class LeadLogger
             'user_name' => $user?->name,
             'action' => $action,
             'module' => $module,
-            'description' => $description,
+            // NFS calls the Account Manager / Executive Funding Manager / Specialist.
+            'description' => $lead->relabel($description),
             'subject_type' => $subject ? $subject::class : null,
             'subject_id' => $subject?->id,
             'changes' => $changes,
@@ -243,6 +244,73 @@ class LeadLogger
             count($documents) === 1
                 ? "{$name} uploaded contract {$files} to Lead #{$lead->display_id}."
                 : "{$name} uploaded " . count($documents) . " contracts to Lead #{$lead->display_id}: {$files}."
+        );
+    }
+
+    /**
+     * One or more recordings uploaded to the Voice Log section (NFS).
+     *
+     * @param array<int, \App\Models\LeadVoiceLog> $voiceLogs
+     */
+    public static function voiceLogsUploaded(Lead $lead, array $voiceLogs): void
+    {
+        $name = static::actorName();
+        $files = implode(', ', array_map(fn ($voiceLog) => $voiceLog->original_name, $voiceLogs));
+
+        static::log(
+            $lead,
+            'voice_log_uploaded',
+            'voice_log',
+            count($voiceLogs) === 1
+                ? "{$name} uploaded voice log {$files} to Lead #{$lead->display_id}."
+                : "{$name} uploaded " . count($voiceLogs) . " voice logs to Lead #{$lead->display_id}: {$files}."
+        );
+    }
+
+    /**
+     * Applicant & Address Details (NFS) saved.
+     */
+    public static function applicantsUpdated(Lead $lead, int $others): void
+    {
+        $name = static::actorName();
+        $people = $others === 0 ? '' : ' (' . $others . ' other owner' . ($others === 1 ? '' : 's') . ' / director' . ($others === 1 ? '' : 's') . ')';
+
+        static::log(
+            $lead,
+            'applicants_updated',
+            'applicants',
+            "{$name} updated the applicant & address details of Lead #{$lead->display_id}{$people}."
+        );
+    }
+
+    /**
+     * NFS: MIS sent an Open lead back to its Funding Specialist as not
+     * qualified.
+     */
+    public static function leadNotQualified(Lead $lead, User $ae, string $note): void
+    {
+        $name = static::actorName();
+
+        static::log(
+            $lead,
+            'lead_not_qualified',
+            'workflow',
+            "{$name} marked Lead #{$lead->display_id} as not qualified and sent it back to Account Executive {$ae->name}. Reason: " . trim($note)
+        );
+    }
+
+    /**
+     * NFS: the Funding Specialist resubmitted a lead sent back to them.
+     */
+    public static function leadResubmitted(Lead $lead, ?string $note): void
+    {
+        $name = static::actorName();
+
+        static::log(
+            $lead,
+            'lead_resubmitted',
+            'workflow',
+            "{$name} resubmitted Lead #{$lead->display_id} to MIS." . (filled($note) ? ' Note: ' . trim($note) : '')
         );
     }
 

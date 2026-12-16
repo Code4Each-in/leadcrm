@@ -756,6 +756,7 @@
         font-weight: 600;
     }
     .workflow-note-sent_back { background: #fdeede; color: #b45f06; }
+    .workflow-note-resubmitted { background: #e2f5f3; color: #0f766e; }
     .workflow-note-stage_changed { background: #efe8fb; color: #6438c2; }
     .workflow-note-closed { background: #e2f5e9; color: #1a7a4c; }
     .workflow-note-hold { background: #e6f4fb; color: #0a6c93; }
@@ -1154,6 +1155,628 @@
         color: #6c7280;
     }
 
+    /* Contract Live - CSD / CED, shown under the stage dropdown */
+    .contract-dates-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .contract-dates-fields[hidden] {
+        display: none;
+    }
+
+    .contract-dates-fields .form-label {
+        font-size: 12.5px;
+        color: #6c7280;
+    }
+
+    .contract-dates-fields .form-control {
+        height: 40px;
+        font-size: 13px;
+        border-radius: 9px;
+    }
+
+    .contract-dates-fields .field-error {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #dc3545;
+    }
+
+    @media (max-width: 575.98px) {
+        .contract-dates-fields {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* NFS Submitted - the lender checkboxes */
+    .stage-lenders-field {
+        margin-bottom: 12px;
+    }
+
+    .stage-lenders-field .form-label {
+        font-size: 12.5px;
+        color: #6c7280;
+    }
+
+    .stage-lender-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 4px 12px;
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 8px 10px;
+        border: 1px solid #dee2e6;
+        border-radius: 9px;
+    }
+
+    .stage-lender-list.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .lender-calculator {
+        padding: 16px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #f7f8ff 0%, #fbfcfe 100%);
+        border: 1px solid #e6e8f5;
+    }
+
+    .lender-calculator-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .lender-calculator-icon {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #eef0ff;
+        color: #5b52e0;
+        font-size: 19px;
+    }
+
+    .lender-calculator-title {
+        font-weight: 600;
+        font-size: 14px;
+        color: #1f2937;
+        line-height: 1.3;
+    }
+
+    .lender-calculator-sub {
+        margin: 0 0 14px !important;
+        font-size: 12.5px;
+        color: #8a92a3;
+    }
+
+    .lender-calculator-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .lender-calc-field {
+        min-width: 0;
+    }
+
+    .lender-calc-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #6c7280;
+    }
+
+    /* Yes / No - a two-button toggle */
+    .lender-calc-toggle {
+        display: flex;
+        height: 40px;
+        padding: 3px;
+        border: 1px solid #dfe3ec;
+        border-radius: 9px;
+        background: #fff;
+    }
+
+    .lender-calc-toggle.is-invalid,
+    .lender-calc-input.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .lender-calc-toggle label {
+        flex: 1 1 0;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .lender-calc-toggle input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .lender-calc-toggle span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6c7280;
+        transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .lender-calc-toggle label:hover span {
+        background: #f4f5fb;
+    }
+
+    .lender-calc-toggle input:checked + span {
+        background: #5b52e0;
+        color: #fff;
+    }
+
+    .lender-calc-toggle input:focus-visible + span {
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.25);
+    }
+
+    /* £ / months - an input with a unit inside the box */
+    .lender-calc-input {
+        display: flex;
+        align-items: center;
+        height: 40px;
+        border: 1px solid #dfe3ec;
+        border-radius: 9px;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .lender-calc-input:focus-within {
+        border-color: #6c63ff;
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+    }
+
+    .lender-calc-input input {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 100%;
+        padding: 0 10px;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 13px;
+        color: #1f2937;
+    }
+
+    .lender-calc-input.has-prefix input {
+        padding-left: 4px;
+    }
+
+    .lender-calc-affix {
+        padding: 0 10px;
+        font-size: 12.5px;
+        color: #8a92a3;
+        white-space: nowrap;
+    }
+
+    .lender-calc-input.has-prefix .lender-calc-affix {
+        padding-right: 2px;
+        font-weight: 600;
+        color: #4b5563;
+    }
+
+    .lender-calculator .field-error {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #dc3545;
+    }
+
+    .lender-calculator-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .lender-calculator-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        min-height: 34px;
+    }
+
+    .lender-calculator-result {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: #e3f5eb;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #1b7f4b;
+    }
+
+    .lender-calculator-result.is-none {
+        background: #fdecea;
+        color: #c62828;
+    }
+
+    .lender-calc-link {
+        padding: 0;
+        border: none;
+        background: none;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #5b52e0;
+    }
+
+    .lender-calc-link:hover {
+        text-decoration: underline;
+    }
+
+    .lender-calc-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 9px;
+        background: #5b52e0;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 500;
+        transition: background 0.12s ease;
+    }
+
+    .lender-calc-btn:hover {
+        background: #4a41cf;
+    }
+
+    .lender-calc-btn:disabled {
+        opacity: 0.7;
+        cursor: wait;
+    }
+
+    @media (max-width: 991.98px) {
+        .lender-calculator-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .lender-calculator-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .lender-calc-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    /* Next Review Period (NFS) */
+    .nrp-header-date {
+        margin-left: 8px;
+        padding: 2px 9px;
+        border-radius: 20px;
+        background: #f1efff;
+        color: #5b52e0;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .nrp-current {
+        display: flex;
+        gap: 14px;
+        padding: 14px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        background: #f7f8ff;
+        border: 1px solid #e6e8f5;
+    }
+
+    .nrp-current.is-due {
+        background: #fff7ec;
+        border-color: #f6dfbd;
+    }
+
+    .nrp-current-date {
+        width: 64px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 0;
+        border-radius: 10px;
+        background: #fff;
+        border: 1px solid #e6e8f5;
+        line-height: 1.1;
+    }
+
+    .nrp-month {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #5b52e0;
+    }
+
+    .nrp-day {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .nrp-year {
+        font-size: 11px;
+        color: #8a92a3;
+    }
+
+    .nrp-current-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .nrp-note {
+        margin: 4px 0 6px !important;
+        font-size: 13px !important;
+        color: #4b5563 !important;
+    }
+
+    .nrp-meta {
+        font-size: 12px;
+        color: #8a92a3;
+    }
+
+    .nrp-empty {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin: 0 0 14px !important;
+        font-size: 13px !important;
+        color: #6b7280 !important;
+    }
+
+    .nrp-form {
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px dashed #dfe3ec;
+    }
+
+    .nrp-form-grid {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .nrp-form .form-control {
+        height: 40px;
+        font-size: 13px;
+        border-radius: 9px;
+    }
+
+    .nrp-form .field-error {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #dc3545;
+    }
+
+    .nrp-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .nrp-history {
+        margin-top: 16px;
+    }
+
+    .nrp-history-title {
+        margin-bottom: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #6c7280;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    .nrp-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px solid #f0f1f5;
+    }
+
+    .nrp-row-date {
+        width: 92px;
+        flex-shrink: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .nrp-row-body {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .nrp-row-note {
+        font-size: 13px;
+        color: #4b5563;
+    }
+
+    .nrp-chip {
+        flex-shrink: 0;
+        padding: 2px 9px;
+        border-radius: 20px;
+        background: #eef0ff;
+        color: #5b52e0;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .nrp-chip.is-due {
+        background: #fff1dc;
+        color: #b36200;
+    }
+
+    .nrp-chip.is-done {
+        background: #e3f5eb;
+        color: #1b7f4b;
+    }
+
+    .nrp-delete {
+        flex-shrink: 0;
+        padding: 2px 4px;
+        border: none;
+        background: none;
+        color: #b0b6c3;
+        font-size: 17px;
+    }
+
+    .nrp-delete:hover {
+        color: #dc3545;
+    }
+
+    @media (max-width: 575.98px) {
+        .nrp-form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .lender-calculator-meta {
+        font-size: 12px;
+        color: #8a92a3;
+    }
+
+    .lender-results {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #eef0f3;
+    }
+
+    .lender-results-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1b7f4b;
+    }
+
+    .lender-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .lender-chip {
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: #f1f2f6;
+        color: #6c7280;
+        font-size: 12.5px;
+    }
+
+    .lender-chip.is-eligible {
+        background: #e3f5eb;
+        color: #1b7f4b;
+        font-weight: 500;
+    }
+
+    .lender-results-more {
+        margin-top: 12px;
+    }
+
+    .lender-results-more summary {
+        margin-bottom: 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: #8a92a3;
+        cursor: pointer;
+    }
+
+    .stage-lenders-hint.is-warning {
+        color: #a2651d;
+    }
+
+    .lender-eligibility-tag {
+        margin-left: auto;
+        padding: 1px 7px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .stage-lender-option.is-eligible .lender-eligibility-tag {
+        background: #e3f5eb;
+        color: #1b7f4b;
+    }
+
+    .stage-lender-option.is-not-eligible {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .stage-lender-option:has(input:disabled) {
+        cursor: not-allowed;
+    }
+
+    /* These have their own display - keep the hidden attribute working. */
+    .stage-lenders-hint[hidden],
+    .lender-calc-link[hidden],
+    .lender-eligibility-tag[hidden],
+    .logs-count-badge[hidden] {
+        display: none !important;
+    }
+
+    .stage-lenders-hint {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 8px !important;
+        font-size: 12.5px !important;
+        color: #8a92a3;
+    }
+
+    .stage-lender-option.is-not-eligible .lender-eligibility-tag {
+        background: #fdecea;
+        color: #c62828;
+    }
+
+    .stage-lender-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        cursor: pointer;
+    }
+
+    .stage-lenders-field .field-error {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #dc3545;
+    }
+
     /* Contract section (under Pricing) - document rows reuse the
        Notes & Documents row design, tinted by file type */
     .custom-header .head-left .contract-count {
@@ -1210,6 +1833,195 @@
 
     .contract-upload .ls2-reminders-actions {
         margin-top: 14px;
+    }
+
+    /* Applicant & Address Details (NFS) */
+    .applicant-block {
+        padding: 14px 0;
+        border-bottom: 1px solid #eef0f3;
+    }
+
+    .applicant-block:first-child { padding-top: 0; }
+    .applicant-block:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .applicant-block-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .applicant-eyebrow {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #8a92a3;
+    }
+
+    .applicant-history-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: #fdf3e6;
+        color: #b45f06;
+    }
+
+    .applicant-history-chip.is-complete { background: #e2f5e9; color: #1a7a4c; }
+
+    .applicant-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 10px 16px;
+        margin-bottom: 12px;
+        font-size: 13.5px;
+    }
+
+    .applicant-grid .label {
+        display: block;
+        font-size: 12px;
+        color: #8a92a3;
+    }
+
+    .applicant-grid .value {
+        color: #384153;
+        font-weight: 500;
+        word-break: break-word;
+    }
+
+    .applicant-address-table {
+        width: 100%;
+        font-size: 13px;
+        border-collapse: collapse;
+    }
+
+    .applicant-address-table th {
+        padding: 6px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #8a92a3;
+        background: #f7f8fa;
+        text-align: left;
+    }
+
+    .applicant-address-table td {
+        padding: 8px;
+        border-bottom: 1px solid #f1f2f5;
+        vertical-align: top;
+        color: #384153;
+    }
+
+    .applicant-address-table td:nth-child(2),
+    .applicant-address-table td:nth-child(3) { white-space: nowrap; }
+
+    .applicant-address-tag {
+        display: inline-block;
+        margin-right: 6px;
+        padding: 1px 7px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #eef0fb;
+        color: #5b52e0;
+    }
+
+    /* Editor */
+    .applicants-modal { max-width: 820px; }
+
+    .applicant-editor-person {
+        margin-bottom: 16px;
+        padding: 14px;
+        border: 1px solid #e6e8ee;
+        border-radius: 10px;
+    }
+
+    .applicant-editor-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+
+    .applicant-editor-head strong { font-size: 14px; }
+
+    .applicant-editor-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px 14px;
+        margin-bottom: 10px;
+    }
+
+    .applicant-editor-address {
+        display: grid;
+        grid-template-columns: 1fr 170px auto;
+        gap: 10px;
+        align-items: start;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+        .applicant-editor-address { grid-template-columns: 1fr; }
+    }
+
+    .applicant-remove-btn {
+        border: 0;
+        background: none;
+        color: #c62828;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .applicant-remove-btn.is-icon { margin-top: 26px; font-size: 18px; }
+
+    .applicant-coverage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #b45f06;
+    }
+
+    .applicant-coverage.is-complete { color: #1a7a4c; }
+
+    .applicant-field-error {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+        color: #c62828;
+    }
+
+    .applicant-add-person { margin-bottom: 6px; }
+
+    /* Voice Log (NFS) - recording rows with an in-page player; the
+       upload area reuses the Contract section's styles. */
+    .voice-log-list .activity-row:first-child {
+        padding-top: 0;
+    }
+
+    .voice-log-icon { background: #f1eafd; color: #7b3fd1; }
+
+    .voice-log-player {
+        display: block;
+        width: 100%;
+        max-width: 420px;
+        height: 36px;
+        margin-top: 8px;
+    }
+
+    #voiceLogError {
+        margin: 10px 0 0;
+        font-size: 12px;
+        color: #c62828;
     }
 
     #assignAmError,
@@ -2929,6 +3741,338 @@
             </div>
         @endif
 
+        {{-- Applicant & Address Details (NFS) - the main applicant and every
+             other owner / director, each with a home owner status and a
+             home address history covering the last 3 years. Filled in by
+             the Funding Manager while following up with the customer
+             (LeadPolicy::viewApplicants() / editApplicants()). --}}
+        @if($canViewApplicants)
+            @php
+                $primaryApplicant = $applicants->firstWhere('is_primary', true);
+                $otherApplicants = $applicants->where('is_primary', false)->values();
+                // A person's addresses, newest first, each with how long they lived there.
+                $addressRows = function ($applicant) {
+                    $newer = null;
+
+                    return $applicant->addresses->map(function ($address) use (&$newer) {
+                        $row = ['address' => $address, 'period' => \App\Models\LeadApplicant::periodLabel($address->living_since, $newer)];
+                        $newer = $address->living_since;
+
+                        return $row;
+                    });
+                };
+            @endphp
+            <div class="card custom-card mb-4" id="applicantsCard">
+
+                <div class="card-header custom-header collapsible-header" data-section="applicants" onclick="toggleCard(this)">
+                    <div class="head-left">
+                        <div class="icon-chip"><i class="mdi mdi-home-account"></i></div>
+                        <span>Applicant &amp; Address Details</span>
+                        @if($otherApplicants->isNotEmpty())
+                            <span class="logs-count-badge contract-count">{{ $applicants->count() }}</span>
+                        @endif
+                    </div>
+                    <div class="header-actions">
+                        @if($canEditApplicants)
+                            <button type="button" class="stage-history-btn" id="editApplicantsBtn"
+                                    onclick="event.stopPropagation(); openApplicantsEditor()">
+                                <i class="mdi {{ $applicants->isEmpty() ? 'mdi-plus' : 'mdi-pencil-outline' }}"></i>
+                                <span>{{ $applicants->isEmpty() ? 'Add Details' : 'Edit' }}</span>
+                            </button>
+                        @endif
+                        <i class="mdi mdi-chevron-down collapse-icon"></i>
+                    </div>
+                </div>
+
+                <div class="collapsible-body">
+                    <div class="collapsible-inner">
+                        <div class="card-body">
+
+                            @if($applicants->isEmpty())
+                                <p class="text-muted mb-0">
+                                    No applicant &amp; address details yet.
+                                    @unless($canEditApplicants)
+                                        The {{ $lead->amLabel() }} adds them while following up with the customer.
+                                    @endunless
+                                </p>
+                            @else
+                                @foreach($applicants as $applicant)
+                                    <div class="applicant-block">
+                                        <div class="applicant-block-head">
+                                            <div>
+                                                <span class="applicant-eyebrow">{{ $applicant->is_primary ? 'Main Applicant' : 'Owner / Director' }}</span>
+                                                <strong>{{ $applicant->is_primary ? ($lead->customer_name ?? $lead->contact_person ?? '-') : $applicant->name }}</strong>
+                                            </div>
+                                            @if($applicant->hasFullHistory())
+                                                <span class="applicant-history-chip is-complete"><i class="mdi mdi-check-circle-outline"></i> {{ \App\Models\LeadApplicant::HISTORY_YEARS }}-year address history</span>
+                                            @else
+                                                <span class="applicant-history-chip"><i class="mdi mdi-alert-outline"></i> Only {{ $applicant->historyLabel() }} of address history</span>
+                                            @endif
+                                        </div>
+
+                                        <div class="applicant-grid">
+                                            <div><span class="label">Date of Birth</span><span class="value">{{ $applicant->is_primary ? $lead->dateOfBirthLabel() : ($applicant->date_of_birth?->format('d M Y') ?? '-') }}</span></div>
+                                            <div><span class="label">Email</span><span class="value">{{ ($applicant->is_primary ? $lead->email : $applicant->email) ?: '-' }}</span></div>
+                                            @php $mobile = $applicant->is_primary ? ($lead->mobile_no ?: $lead->phone_no) : $applicant->mobile_no; @endphp
+                                            <div><span class="label">Mobile</span><span class="value">{{ $mobile ? '+44 ' . $mobile : '-' }}</span></div>
+                                            <div><span class="label">Home Owner Status</span><span class="value">{{ $applicant->home_owner_status }}</span></div>
+                                        </div>
+
+                                        <table class="applicant-address-table">
+                                            <thead>
+                                                <tr><th>Home Address</th><th>Living Since</th><th>Period</th></tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($addressRows($applicant) as $row)
+                                                    <tr>
+                                                        <td>
+                                                            <span class="applicant-address-tag">{{ $loop->first ? 'Current' : 'Previous' }}</span>
+                                                            {!! nl2br(e($row['address']->address)) !!}
+                                                        </td>
+                                                        <td>{{ $row['address']->living_since->format('d M Y') }}</td>
+                                                        <td>{{ $row['period'] }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @endforeach
+                            @endif
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- Lenders Qualifying Calculator (NFS) - the Funding Manager on the
+             lead (and Admin / Super Admin) enter the customer's details to
+             find the eligible lenders (LenderEligibilityController). The
+             details are saved on the lead; at the Submitted stage only the
+             eligible lenders can be picked. --}}
+        @if($canViewLenderCalculator)
+            @php
+                $calcEligible = $lenderEligibility->where('eligible', true)->values();
+                $calcNotEligible = $lenderEligibility->where('eligible', false)->values();
+            @endphp
+            <div class="card custom-card mb-4" id="lenderCalculatorCard">
+
+                <div class="card-header custom-header collapsible-header" data-section="lender-calculator" onclick="toggleCard(this)">
+                    <div class="head-left">
+                        <div class="icon-chip"><i class="mdi mdi-calculator-variant"></i></div>
+                        <span>Lenders Qualifying Calculator</span>
+                        <span class="logs-count-badge contract-count" id="lenderCalcBadge" @if(!$lead->hasLenderCalculation()) hidden @endif>{{ $calcEligible->count() }}</span>
+                    </div>
+                    <i class="mdi mdi-chevron-down collapse-icon"></i>
+                </div>
+
+                <div class="collapsible-body">
+                    <div class="collapsible-inner">
+                        <div class="card-body">
+
+                            <div class="lender-calculator" id="lenderCalculator">
+                                <p class="lender-calculator-sub">Enter the customer's details to find the lenders they qualify for. Only eligible lenders can be selected when the lead is moved to <strong>Submitted</strong>.</p>
+
+                                <div class="lender-calculator-grid">
+                                    <div class="lender-calc-field">
+                                        <span class="lender-calc-label">Limited Company <span class="text-danger">*</span></span>
+                                        <div class="lender-calc-toggle" id="calcLimitedCompany" role="radiogroup" aria-label="Limited Company" tabindex="-1">
+                                            <label><input type="radio" class="{{ $canUseLenderCalculator ? 'wf-action' : '' }}" name="calcLimitedCompany" value="yes" @checked($lead->calc_limited_company === true) @disabled(!$canUseLenderCalculator) onchange="setFieldError(document.getElementById('calcLimitedCompany'), '')"><span>Yes</span></label>
+                                            <label><input type="radio" class="{{ $canUseLenderCalculator ? 'wf-action' : '' }}" name="calcLimitedCompany" value="no" @checked($lead->calc_limited_company === false) @disabled(!$canUseLenderCalculator) onchange="setFieldError(document.getElementById('calcLimitedCompany'), '')"><span>No</span></label>
+                                        </div>
+                                        <div class="field-error" id="calcLimitedCompanyError" hidden></div>
+                                    </div>
+                                    <div class="lender-calc-field">
+                                        <label class="lender-calc-label" for="calcMonthlyTurnover">Monthly Turnover <span class="text-danger">*</span></label>
+                                        <div class="lender-calc-input has-prefix">
+                                            <span class="lender-calc-affix">£</span>
+                                            <input type="text" id="calcMonthlyTurnover" class="{{ $canUseLenderCalculator ? 'wf-action' : '' }}" inputmode="decimal" autocomplete="off" placeholder="0"
+                                                   value="{{ $lead->calc_monthly_turnover !== null ? rtrim(rtrim(number_format((float) $lead->calc_monthly_turnover, 2), '0'), '.') : '' }}"
+                                                   @disabled(!$canUseLenderCalculator) oninput="setFieldError(this, ''); formatMoneyInput(this)">
+                                        </div>
+                                        <div class="field-error" id="calcMonthlyTurnoverError" hidden></div>
+                                    </div>
+                                    <div class="lender-calc-field">
+                                        <span class="lender-calc-label">Homeowner <span class="text-danger">*</span></span>
+                                        <div class="lender-calc-toggle" id="calcHomeowner" role="radiogroup" aria-label="Homeowner" tabindex="-1">
+                                            <label><input type="radio" class="{{ $canUseLenderCalculator ? 'wf-action' : '' }}" name="calcHomeowner" value="yes" @checked($lead->calc_homeowner === true) @disabled(!$canUseLenderCalculator) onchange="setFieldError(document.getElementById('calcHomeowner'), '')"><span>Yes</span></label>
+                                            <label><input type="radio" class="{{ $canUseLenderCalculator ? 'wf-action' : '' }}" name="calcHomeowner" value="no" @checked($lead->calc_homeowner === false) @disabled(!$canUseLenderCalculator) onchange="setFieldError(document.getElementById('calcHomeowner'), '')"><span>No</span></label>
+                                        </div>
+                                        <div class="field-error" id="calcHomeownerError" hidden></div>
+                                    </div>
+                                    <div class="lender-calc-field">
+                                        <label class="lender-calc-label" for="calcTradingMonths">Trading Months <span class="text-danger">*</span></label>
+                                        <div class="lender-calc-input has-suffix">
+                                            <input type="number" id="calcTradingMonths" class="{{ $canUseLenderCalculator ? 'wf-action' : '' }}" min="0" step="1" placeholder="0"
+                                                   value="{{ $lead->calc_trading_months }}" @disabled(!$canUseLenderCalculator) oninput="setFieldError(this, '')">
+                                            <span class="lender-calc-affix">months</span>
+                                        </div>
+                                        <div class="field-error" id="calcTradingMonthsError" hidden></div>
+                                    </div>
+                                </div>
+
+                                <div class="lender-calculator-actions">
+                                    <div class="lender-calculator-summary" id="lenderCalcSummary">
+                                        @if($lead->hasLenderCalculation())
+                                            <span class="lender-calculator-result {{ $calcEligible->isEmpty() ? 'is-none' : '' }}">
+                                                <i class="mdi {{ $calcEligible->isEmpty() ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline' }}"></i>
+                                                {{ $calcEligible->isEmpty() ? 'No lenders match these details.' : $calcEligible->count() . ' of ' . $lenderEligibility->count() . ' lenders are eligible.' }}
+                                            </span>
+                                            <span class="lender-calculator-meta">Checked by {{ $lead->calculatorCheckedBy?->name ?? '-' }} &middot; {{ $lead->calc_checked_at->format('d M Y, h:i A') }}</span>
+                                        @else
+                                            <span class="lender-calculator-meta">Not checked yet.</span>
+                                        @endif
+                                    </div>
+                                    @if($canUseLenderCalculator)
+                                        <button type="button" class="lender-calc-btn wf-action" id="lenderCalcBtn" onclick="checkEligibleLenders()">
+                                            <i class="mdi mdi-magnify"></i>
+                                            <span>{{ $lead->hasLenderCalculation() ? 'Check Again' : 'Check Eligible Lenders' }}</span>
+                                        </button>
+                                    @endif
+                                </div>
+                                <div class="field-error" id="lenderCalcError" hidden></div>
+                            </div>
+
+                            {{-- Filled in place by renderLenderResults() after a check - no page reload. --}}
+                            <div id="lenderResultsWrap">
+                                @if($lead->hasLenderCalculation())
+                                    <div class="lender-results" id="lenderResults">
+                                        <div class="lender-results-title is-eligible"><i class="mdi mdi-check-decagram"></i> Eligible Lenders ({{ $calcEligible->count() }})</div>
+                                        @if($calcEligible->isEmpty())
+                                            <p class="text-muted mb-0">None.</p>
+                                        @else
+                                            <div class="lender-chips">
+                                                @foreach($calcEligible as $row)
+                                                    <span class="lender-chip is-eligible">{{ $row['lender']->name }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+
+                                        @if($calcNotEligible->isNotEmpty())
+                                            <details class="lender-results-more">
+                                                <summary>Not eligible ({{ $calcNotEligible->count() }})</summary>
+                                                <div class="lender-chips">
+                                                    @foreach($calcNotEligible as $row)
+                                                        <span class="lender-chip">{{ $row['lender']->name }}</span>
+                                                    @endforeach
+                                                </div>
+                                            </details>
+                                        @endif
+                                    </div>
+                                @endif
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        {{-- Next Review Period (NFS) - when the business doesn't qualify or
+             the funding doesn't go through, the user sets the date to look
+             at the lead again. On that date they're reminded in the portal
+             and by email (NextReviewReminderService). --}}
+        @if($canViewNextReviews)
+            @php
+                $upcomingReview = $nextReviews->filter(fn ($review) => !$review->isPast())->sortBy('review_date')->first();
+            @endphp
+            <div class="card custom-card mb-4" id="nextReviewCard">
+
+                <div class="card-header custom-header collapsible-header" data-section="next-review" onclick="toggleCard(this)">
+                    <div class="head-left">
+                        <div class="icon-chip"><i class="mdi mdi-calendar-clock"></i></div>
+                        <span>Next Review Period</span>
+                        @if($upcomingReview)
+                            <span class="nrp-header-date">{{ $upcomingReview->review_date->format('d M Y') }}</span>
+                        @endif
+                    </div>
+                    <i class="mdi mdi-chevron-down collapse-icon"></i>
+                </div>
+
+                <div class="collapsible-body">
+                    <div class="collapsible-inner">
+                        <div class="card-body">
+
+                            @if($upcomingReview)
+                                <div class="nrp-current {{ $upcomingReview->isDueToday() ? 'is-due' : '' }}">
+                                    <div class="nrp-current-date">
+                                        <span class="nrp-month">{{ $upcomingReview->review_date->format('M') }}</span>
+                                        <span class="nrp-day">{{ $upcomingReview->review_date->format('d') }}</span>
+                                        <span class="nrp-year">{{ $upcomingReview->review_date->format('Y') }}</span>
+                                    </div>
+                                    <div class="nrp-current-body">
+                                        <div class="nrp-current-title">
+                                            {{ $upcomingReview->isDueToday() ? 'Due for review today' : 'Next review in ' . now()->startOfDay()->diffForHumans($upcomingReview->review_date, ['syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE, 'parts' => 2]) }}
+                                        </div>
+                                        @if($upcomingReview->note)
+                                            <p class="nrp-note">{!! nl2br(e($upcomingReview->note)) !!}</p>
+                                        @endif
+                                        <span class="nrp-meta">Set by {{ $upcomingReview->creator?->name ?? '-' }} &middot; {{ $upcomingReview->created_at->format('d M Y, h:i A') }} &middot; a reminder and email go to them on the day</span>
+                                    </div>
+                                </div>
+                            @else
+                                <p class="nrp-empty"><i class="mdi mdi-calendar-blank-outline"></i> No upcoming review. If the business doesn't qualify or the funding doesn't go through, set the date to review the lead again.</p>
+                            @endif
+
+                            @if($canAddNextReview)
+                                <div class="nrp-form">
+                                    <div class="nrp-form-grid">
+                                        <div>
+                                            <label class="lender-calc-label" for="nextReviewDate">Next Review Date <span class="text-danger">*</span></label>
+                                            <input type="date" id="nextReviewDate" class="form-control wf-action" min="{{ now()->toDateString() }}" oninput="setFieldError(this, '')">
+                                            <div class="field-error" id="nextReviewDateError" hidden></div>
+                                        </div>
+                                        <div>
+                                            <label class="lender-calc-label" for="nextReviewNote">Reason / Note</label>
+                                            <input type="text" id="nextReviewNote" class="form-control wf-action" maxlength="2000" placeholder="e.g. Funding Circle declined - reapply in 6 months" oninput="setFieldError(this, '')">
+                                            <div class="field-error" id="nextReviewNoteError" hidden></div>
+                                        </div>
+                                    </div>
+                                    <div class="nrp-form-actions">
+                                        <span class="nrp-meta"><i class="mdi mdi-bell-ring-outline"></i> You'll get a reminder and an email on that day.</span>
+                                        <button type="button" class="lender-calc-btn wf-action" id="nextReviewBtn" onclick="addNextReview()">
+                                            <i class="mdi mdi-calendar-plus"></i>
+                                            <span>Set Next Review</span>
+                                        </button>
+                                    </div>
+                                    <div class="field-error" id="nextReviewError" hidden></div>
+                                </div>
+                            @endif
+
+                            @if($nextReviews->isNotEmpty())
+                                <div class="nrp-history">
+                                    <div class="nrp-history-title">History</div>
+                                    @foreach($nextReviews as $review)
+                                        <div class="nrp-row">
+                                            <div class="nrp-row-date">{{ $review->review_date->format('d M Y') }}</div>
+                                            <div class="nrp-row-body">
+                                                @if($review->note)<div class="nrp-row-note">{{ $review->note }}</div>@endif
+                                                <span class="nrp-meta">{{ $review->creator?->name ?? '-' }} &middot; {{ $review->created_at->format('d M Y') }}</span>
+                                            </div>
+                                            @if($review->reminded_at)
+                                                <span class="nrp-chip is-done"><i class="mdi mdi-check-all"></i> Reminded</span>
+                                            @elseif($review->isDueToday())
+                                                <span class="nrp-chip is-due">Due today</span>
+                                            @else
+                                                <span class="nrp-chip">Upcoming</span>
+                                            @endif
+                                            @can('deleteNextReview', [$lead, $review])
+                                                <button type="button" class="nrp-delete wf-action" title="Remove" aria-label="Remove"
+                                                        onclick="deleteNextReview({{ $review->id }}, @js($review->review_date->format('d M Y')), this)">
+                                                    <i class="mdi mdi-delete-outline"></i>
+                                                </button>
+                                            @endcan
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- Utility / Supply Information (AU Savers only) - not for an
              Account Executive. --}}
         @if($lead->isAuSavers() && !$hideFromAe)
@@ -3093,7 +4237,7 @@
                                 </button>
 
                                 <button type="button" class="pricing-calc-toggle" id="pricingCalcToggle" onclick="togglePricingCalcBreakdown()">
-                                    <i class="mdi mdi-calculator-variant-outline"></i>
+                                    <i class="mdi mdi-calculator-variant"></i>
                                     View Calculation
                                 </button>
 
@@ -3239,6 +4383,90 @@
             </div>
         @endif
 
+        {{-- Voice Log (NFS) - call recordings, played in the page. Admin,
+             Super Admin, MIS and Account Manager hear them and upload new
+             ones (LeadPolicy::viewVoiceLogs() / uploadVoiceLog()). --}}
+        @if($canViewVoiceLogs)
+            <div class="card custom-card mb-4" id="voiceLogCard">
+
+                <div class="card-header custom-header collapsible-header" data-section="voice-log" onclick="toggleCard(this)">
+                    <div class="head-left">
+                        <div class="icon-chip"><i class="mdi mdi-microphone-outline"></i></div>
+                        <span>Voice Log</span>
+                        <span class="logs-count-badge contract-count">{{ $voiceLogs->count() }}</span>
+                    </div>
+                    <i class="mdi mdi-chevron-down collapse-icon"></i>
+                </div>
+
+                <div class="collapsible-body">
+                    <div class="collapsible-inner">
+                        <div class="card-body">
+
+                            @if($voiceLogs->isNotEmpty())
+                                <div class="voice-log-list">
+                                    @foreach($voiceLogs as $voiceLog)
+                                        <div class="activity-row document-row">
+                                            <div class="document-icon voice-log-icon"><i class="mdi mdi-waveform"></i></div>
+                                            <div class="activity-row-main">
+                                                <span class="document-name">{{ $voiceLog->original_name }}</span>
+                                                <div class="activity-meta contract-meta">
+                                                    <span class="activity-user">{{ $voiceLog->uploader?->name ?? 'Unknown' }}</span>
+                                                    <span class="activity-dot">&middot;</span>
+                                                    <span>{{ $voiceLog->created_at?->format('d M Y, h:i A') }}</span>
+                                                    @if($voiceLog->file_size)
+                                                        <span class="activity-dot">&middot;</span>
+                                                        <span>{{ $voiceLog->size_label }}</span>
+                                                    @endif
+                                                </div>
+                                                <audio class="voice-log-player" controls preload="metadata" controlslist="nodownload">
+                                                    <source src="{{ $voiceLog->url }}" type="{{ $voiceLog->contentType() }}">
+                                                    Your browser can't play this recording.
+                                                </audio>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="text-muted mb-0">No voice logs have been uploaded yet.</p>
+                            @endif
+
+                            @if($canUploadVoiceLog)
+                                <div class="contract-upload">
+                                    <div class="feed-heading">
+                                        <i class="mdi mdi-upload-outline"></i>
+                                        Upload Voice Log
+                                    </div>
+
+                                    <div class="file-upload-field" id="voiceLogFileField">
+                                        <input type="text" id="voiceLogFileName" class="file-upload-info" placeholder="No recordings chosen" readonly>
+                                        <input type="file" id="voiceLogFiles" class="file-upload-default" multiple
+                                               accept=".mp3,.wav,.m4a,.aac,.ogg,.oga,.opus,.webm,audio/*">
+                                        <button type="button" class="file-upload-browse">
+                                            <i class="mdi mdi-paperclip"></i>
+                                            Browse
+                                        </button>
+                                    </div>
+                                    <p class="contract-upload-hint">MP3, WAV, M4A, AAC, OGG, OPUS or WEBM - up to 5 recordings of 25 MB each.</p>
+
+                                    <div class="contract-chosen" id="voiceLogChosen" hidden></div>
+
+                                    <div id="voiceLogError" hidden></div>
+
+                                    <div class="ls2-reminders-actions">
+                                        <button type="button" class="ls2-btn-soft-primary" id="voiceLogUploadBtn" onclick="uploadVoiceLogs()">
+                                            <i class="mdi mdi-upload"></i>
+                                            <span>Upload Voice Log</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            @endif
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- Lead Staging (AU Savers) - shown to everyone who can see
              the lead, assigned or not. Only the UI name: the selected
              stage IS the lead's status (Stage Management) - an AU
@@ -3280,6 +4508,44 @@
                                     <span class="status-badge {{ $statusBadgeClasses[$lead->status] ?? 'status-progress' }}">{{ $lead->status_label }}</span>
                                 </span>
                             </div>
+
+                            @if($lead->contract_start_date || $lead->contract_end_date)
+                                <div class="team-row">
+                                    <span class="team-label">CSD (Contract Start Date)</span>
+                                    <span class="team-value">{{ $lead->contract_start_date?->format('d M Y') ?? '-' }}</span>
+                                </div>
+                                <div class="team-row">
+                                    <span class="team-label">CED (Contract End Date)</span>
+                                    <span class="team-value">{{ $lead->contract_end_date?->format('d M Y') ?? '-' }}</span>
+                                </div>
+                            @endif
+
+                            {{-- NFS: the lenders submitted to, and the funding details. --}}
+                            @if($lead->isNfs() && $lead->submittedLenders->isNotEmpty())
+                                <div class="team-row">
+                                    <span class="team-label">Submitted to Lenders</span>
+                                    <span class="team-value">{{ $lead->submittedLenders->pluck('name')->implode(', ') }}</span>
+                                </div>
+                            @endif
+
+                            @if($lead->isNfs() && $lead->funded_date)
+                                <div class="team-row">
+                                    <span class="team-label">Funded</span>
+                                    <span class="team-value">
+                                        {{ $lead->funded_date->format('d M Y') }} &middot; {{ $lead->fundedLender?->name ?? '-' }}
+                                        <span class="team-sub">
+                                            Amount £{{ number_format((float) $lead->funded_amount, 2) }}
+                                            &middot; Payback £{{ number_format((float) $lead->payback_amount, 2) }}
+                                            &middot; {{ $lead->loan_term_months }} months
+                                            &middot; Split {{ rtrim(rtrim(number_format((float) $lead->split_percent, 2), '0'), '.') }}%
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="team-row">
+                                    <span class="team-label">Expected Renewal Date</span>
+                                    <span class="team-value">{{ $lead->expected_renewal_date?->format('d M Y') ?? '-' }}</span>
+                                </div>
+                            @endif
 
                             @if($lastStage)
                                 <div class="team-row">
@@ -3332,7 +4598,7 @@
                                         {{-- "Sent Back to AE" is also unavailable when the lead has no AE creator to send it to. --}}
                                         <option value="{{ $value }}"
                                             @selected($currentStage === $value)
-                                            @disabled($option['disabled'] || ($value === 'sent_back' && !$stageAe))
+                                            @disabled($option['disabled'] || (in_array($value, \App\Models\Lead::SEND_BACK_STAGES, true) && !$stageAe))
                                         >{{ $option['label'] }}</option>
                                     @endforeach
                                 </optgroup>
@@ -3340,6 +4606,107 @@
                         </select>
 
                         @if($canUpdateStage)
+                            {{-- Contract Live only: CSD and CED, both required (onStageChoice()). --}}
+                            <div class="contract-dates-fields" id="contractDatesFields" hidden>
+                                <div>
+                                    <label class="form-label" for="contractStartDate">CSD (Contract Start Date) <span class="text-danger">*</span></label>
+                                    <input type="date" id="contractStartDate" class="form-control wf-action"
+                                           value="{{ $lead->contract_start_date?->format('Y-m-d') }}"
+                                           aria-describedby="contractStartDateError" oninput="setFieldError(this, ''); updateContractEndMin()">
+                                    <div class="field-error" id="contractStartDateError" hidden></div>
+                                </div>
+                                <div>
+                                    <label class="form-label" for="contractEndDate">CED (Contract End Date) <span class="text-danger">*</span></label>
+                                    {{-- No past dates (min = today; updateContractEndMin() also keeps it after CSD). --}}
+                                    <input type="date" id="contractEndDate" class="form-control wf-action"
+                                           value="{{ $lead->contract_end_date?->format('Y-m-d') }}"
+                                           min="{{ now()->toDateString() }}" data-today="{{ now()->toDateString() }}"
+                                           aria-describedby="contractEndDateError" oninput="setFieldError(this, '')">
+                                    <div class="field-error" id="contractEndDateError" hidden></div>
+                                </div>
+                            </div>
+
+                            @if($lenders->isNotEmpty())
+                                {{-- NFS Submitted only: the lenders the application went to (onStageChoice()). --}}
+                                <div class="stage-lenders-field" id="stageLendersField" hidden>
+                                    <p class="stage-lenders-hint" id="stageLendersHintInfo" @if(!$lead->hasLenderCalculation()) hidden @endif><i class="mdi mdi-information-outline"></i> Only the lenders found eligible in the <a href="#lenderCalculatorCard" onclick="openLenderCalculator(event)">Lenders Qualifying Calculator</a> can be selected.</p>
+                                    <button type="button" class="lender-calc-link wf-action mb-2" id="selectEligibleLendersBtn" onclick="selectEligibleLenders()" @if(!$eligibleLenderIds) hidden @endif>
+                                        <i class="mdi mdi-checkbox-multiple-marked-outline"></i> Select all eligible
+                                    </button>
+                                    <p class="stage-lenders-hint is-warning" id="stageLendersHintWarning" @if($lead->hasLenderCalculation()) hidden @endif><i class="mdi mdi-alert-outline"></i> Check the eligible lenders in the <a href="#lenderCalculatorCard" onclick="openLenderCalculator(event)">Lenders Qualifying Calculator</a> first - only eligible lenders can be selected.</p>
+
+                                    <label class="form-label">Lenders submitted to <span class="text-danger">*</span></label>
+                                    <div class="stage-lender-list" id="stageLenders" tabindex="-1" aria-describedby="stageLendersError">
+                                        {{-- Eligible lenders first; the rest can't be ticked (LeadWorkflowService::setStage() refuses them too). --}}
+                                        @php
+                                            $orderedLenders = $lenders->sortBy(fn ($lender) => in_array($lender->id, $eligibleLenderIds, true) ? 0 : 1, SORT_REGULAR)->values();
+                                        @endphp
+                                        @foreach($orderedLenders as $lender)
+                                            @php $isEligible = in_array($lender->id, $eligibleLenderIds, true); @endphp
+                                            <label class="stage-lender-option {{ $lead->hasLenderCalculation() ? ($isEligible ? 'is-eligible' : 'is-not-eligible') : '' }}" data-lender="{{ $lender->id }}" data-order="{{ $lender->sort_order }}">
+                                                {{-- No wf-action when disabled: endWorkflowBusy() would re-enable it. --}}
+                                                <input type="checkbox" class="{{ $isEligible ? 'wf-action' : '' }}" name="stage_lender_ids[]" value="{{ $lender->id }}"
+                                                       @disabled(!$isEligible)
+                                                       onchange="setFieldError(document.getElementById('stageLenders'), '')">
+                                                <span>{{ $lender->name }}</span>
+                                                <span class="lender-eligibility-tag" @if(!$lead->hasLenderCalculation()) hidden @endif>{{ $isEligible ? 'Eligible' : 'Not eligible' }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    <div class="field-error" id="stageLendersError" hidden></div>
+                                </div>
+
+                                {{-- NFS Funded only: every funding detail is required (onStageChoice()). --}}
+                                <div class="contract-dates-fields" id="fundedFields" hidden>
+                                    <div>
+                                        <label class="form-label" for="fundedDate">Date Funded <span class="text-danger">*</span></label>
+                                        <input type="date" id="fundedDate" class="form-control wf-action" max="{{ now()->toDateString() }}"
+                                               value="{{ $lead->funded_date?->format('Y-m-d') }}" oninput="setFieldError(this, '')">
+                                        <div class="field-error" id="fundedDateError" hidden></div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="fundedAmount">Amount Funded (£) <span class="text-danger">*</span></label>
+                                        <input type="number" id="fundedAmount" class="form-control wf-action" min="0.01" step="0.01"
+                                               value="{{ $lead->funded_amount }}" oninput="setFieldError(this, '')">
+                                        <div class="field-error" id="fundedAmountError" hidden></div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="paybackAmount">Payback Amount (£) <span class="text-danger">*</span></label>
+                                        <input type="number" id="paybackAmount" class="form-control wf-action" min="0.01" step="0.01"
+                                               value="{{ $lead->payback_amount }}" oninput="setFieldError(this, '')">
+                                        <div class="field-error" id="paybackAmountError" hidden></div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="loanTermMonths">Loan Term (months) <span class="text-danger">*</span></label>
+                                        <input type="number" id="loanTermMonths" class="form-control wf-action" min="1" max="600" step="1"
+                                               value="{{ $lead->loan_term_months }}" oninput="setFieldError(this, '')">
+                                        <div class="field-error" id="loanTermMonthsError" hidden></div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="splitPercent">Split % <span class="text-danger">*</span></label>
+                                        <input type="number" id="splitPercent" class="form-control wf-action" min="0" max="100" step="0.01"
+                                               value="{{ $lead->split_percent }}" oninput="setFieldError(this, '')">
+                                        <div class="field-error" id="splitPercentError" hidden></div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="fundedLender">Lender Name <span class="text-danger">*</span></label>
+                                        <select id="fundedLender" class="form-select wf-action" onchange="setFieldError(this, '')">
+                                            <option value="">Select lender</option>
+                                            @foreach($lenders as $lender)
+                                                <option value="{{ $lender->id }}" @selected((int) $lead->funded_lender_id === $lender->id)>{{ $lender->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <div class="field-error" id="fundedLenderError" hidden></div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="expectedRenewalDate">Expected Renewal Date <span class="text-danger">*</span></label>
+                                        <input type="date" id="expectedRenewalDate" class="form-control wf-action"
+                                               value="{{ $lead->expected_renewal_date?->format('Y-m-d') }}" oninput="setFieldError(this, '')">
+                                        <div class="field-error" id="expectedRenewalDateError" hidden></div>
+                                    </div>
+                                </div>
+                            @endif
+
                             <label class="form-label" id="stageNoteLabel" for="stageNote">Stage Notes (required) - saved to Notes &amp; Documents</label>
                             <textarea id="stageNote" class="form-control wf-action" rows="2" maxlength="1000" required></textarea>
 
@@ -3352,10 +4719,10 @@
                                 </button>
                             </div>
 
-                            @if(!$stageAe && collect($stageOptions)->contains(fn ($stages) => isset($stages['sent_back'])))
+                            @if(!$stageAe && collect($stageOptions)->contains(fn ($stages) => isset($stages[$lead->sendBackStage()])))
                                 <p class="workflow-hint mt-2 mb-0">
                                     <i class="mdi mdi-information-outline"></i>
-                                    "Sent Back to AE" is unavailable - this lead was not created by an Account Executive.
+                                    "{{ \App\Models\Lead::statusLabel($lead->sendBackStage()) }}" {{ $lead->relabel('is unavailable - this lead was not created by an Account Executive.') }}
                                 </p>
                             @endif
                         @elseif($canSetDraftStage)
@@ -3388,7 +4755,7 @@
                                 {{ $sentBack->performed_by_name ?? 'MIS' }} will be notified.
                             </p>
                         @else
-                            <p class="workflow-hint mb-0"><i class="mdi mdi-eye-outline"></i> View only - each stage is updated by the role responsible for it (MIS, the lead's Account Manager or Admin).</p>
+                            <p class="workflow-hint mb-0"><i class="mdi mdi-eye-outline"></i> {{ $lead->relabel("View only - each stage is updated by the role responsible for it (MIS, the lead's Account Manager or Admin).") }}</p>
                         @endif
 
                         @if($sentBack && $stageAe && !$isSentBackToMe)
@@ -3436,7 +4803,8 @@
                     @php
                         $when = fn ($date) => $date ? $date->format('d M Y, h:i A') : null;
                         $owner = $lead->assignee;
-                        $ownerRole = $owner?->role?->name;
+                        // Role names as the lead's product calls them (NFS: Funding Manager / Specialist).
+                        $ownerRole = $lead->roleLabel($owner);
                         // Only leads from the old MIS -> AE -> Account Manager
                         // workflow have an AE - the row is hidden otherwise.
                         $aeOnLead = $lead->accountExecutive ?? ($lead->isWithAe() ? $owner : null);
@@ -3473,7 +4841,7 @@
                                 @if($lead->assigner)
                                     <span class="team-value">
                                         {{ $lead->assigner->name }}
-                                        @if($lead->assigner->role)<span class="team-sub">{{ $lead->assigner->role->name }}</span>@endif
+                                        @if($lead->assigner->role)<span class="team-sub">{{ $lead->roleLabel($lead->assigner) }}</span>@endif
                                     </span>
                                 @else
                                     <span class="team-value is-muted">-</span>
@@ -3482,7 +4850,7 @@
 
                             @if($aeOnLead)
                                 <div class="team-row">
-                                    <span class="team-label">AE</span>
+                                    <span class="team-label">{{ $lead->isNfs() ? $lead->aeLabel() : 'AE' }}</span>
                                     <span class="team-value">
                                         {{ $aeOnLead->name }}
                                         @if($lead->ae_assigned_at)<span class="team-sub">Assigned {{ $when($lead->ae_assigned_at) }}</span>@endif
@@ -3491,7 +4859,7 @@
                             @endif
 
                             <div class="team-row">
-                                <span class="team-label">Account Manager</span>
+                                <span class="team-label">{{ $lead->amLabel() }}</span>
                                 @if($lead->accountManager)
                                     <span class="team-value">
                                         {{ $lead->accountManager->name }}
@@ -3526,7 +4894,7 @@
                                     <span class="team-label">{{ $endRow['by'] }}</span>
                                     <span class="team-value">
                                         {{ $endRow['user']?->name ?? '-' }}
-                                        @if($endRow['user']?->role)<span class="team-sub">{{ $endRow['user']->role->name }}</span>@endif
+                                        @if($endRow['user']?->role)<span class="team-sub">{{ $lead->roleLabel($endRow['user']) }}</span>@endif
                                     </span>
                                 </div>
                                 <div class="team-row">
@@ -3545,7 +4913,7 @@
                                 </button>
                             </div>
                         @elseif(Auth::user()->isManager() && $lead->isWithAe())
-                            <p class="workflow-hint"><i class="mdi mdi-timer-sand"></i> This lead is with an Account Executive from the old workflow - an Admin or MIS can reassign it.</p>
+                            <p class="workflow-hint"><i class="mdi mdi-timer-sand"></i> {{ $lead->relabel('This lead is with an Account Executive from the old workflow - an Admin or MIS can reassign it.') }}</p>
                         @elseif($lead->isFinished())
                             <p class="workflow-hint"><i class="mdi mdi-check-circle-outline"></i> This lead has been {{ $lead->isLost() ? 'marked as lost' : 'closed' }}.</p>
                         @endif
@@ -3569,12 +4937,12 @@
                     @if($canSeeAssignment)
                     @php
                         $holder = $lead->assignee;
-                        $holderRole = $holder?->role?->name;
+                        $holderRole = $lead->roleLabel($holder);
                         $holdsAsAm = $lead->isWithAccountManager();
-                        $assignLabel = ($lead->account_manager_id || $holder) ? 'Reassign to Account Manager' : 'Assign to Account Manager';
+                        $assignLabel = ($lead->account_manager_id || $holder) ? 'Reassign to ' . $lead->amLabel() : 'Assign to ' . $lead->amLabel();
                     @endphp
                     <div class="assignment-panel" id="assignedCard">
-                        <div class="assignment-panel-title"><i class="mdi mdi-account-arrow-right-outline"></i> Assign Account Manager</div>
+                        <div class="assignment-panel-title"><i class="mdi mdi-account-arrow-right-outline"></i> Assign {{ $lead->amLabel() }}</div>
                     <div class="ls2-reminders-body">
 
                         <div class="assigned-current" id="assignedCurrent">
@@ -3585,7 +4953,7 @@
                                     <p class="assigned-email">{{ $holder->email }} &middot; {{ $lead->isFinished() ? 'was the last owner' : 'holds it now' }}</p>
                                 @else
                                     <div class="assigned-name">Not assigned yet</div>
-                                    <p class="assigned-empty">No Account Manager has this lead.</p>
+                                    <p class="assigned-empty">No {{ $lead->amLabel() }} has this lead.</p>
                                 @endif
                             </div>
                         </div>
@@ -3604,9 +4972,9 @@
 
                         @if($canAssign)
                             @if($accountManagers->isNotEmpty())
-                                <select id="assignAmSelect" aria-label="Select Account Manager"
+                                <select id="assignAmSelect" aria-label="Select {{ $lead->amLabel() }}"
                                         data-holder="{{ $holdsAsAm || $lead->isWithAe() ? $holder?->name : '' }}" data-holder-role="{{ $holderRole }}">
-                                    <option value="">Select Account Manager</option>
+                                    <option value="">Select {{ $lead->amLabel() }}</option>
                                     @foreach($accountManagers as $manager)
                                         <option value="{{ $manager->id }}" @selected($holdsAsAm && (int) $lead->assigned_to === $manager->id)>
                                             {{ $manager->name }}
@@ -3630,12 +4998,12 @@
 
                                 @if($holdsAsAm || $lead->isWithAe())
                                     <p class="workflow-hint mt-2 mb-0">
-                                        Reassigning hands this lead from <strong>{{ $holder?->name }}</strong> to the Account Manager you pick
+                                        Reassigning hands this lead from <strong>{{ $holder?->name }}</strong> to the {{ $lead->amLabel() }} you pick
                                         and notifies both of them. Every reassignment is kept in the Assignment History.
                                     </p>
                                 @endif
                             @else
-                                <p class="mb-0">No active Account Managers have access to this lead's product.</p>
+                                <p class="mb-0">No active {{ $lead->amLabel() }}s have access to this lead's product.</p>
                             @endif
                         @elseif($lead->isFinished())
                             <p class="mb-0">A {{ $lead->isLost() ? 'lost' : 'closed' }} lead cannot be reassigned.</p>
@@ -3768,7 +5136,7 @@
                         <label class="form-label" for="documentType">Document Type</label>
                         <select id="documentType" class="form-control" onchange="applyDocumentType()">
                             <option value="">Select document type</option>
-                            @foreach(\App\Models\LeadActivity::DOCUMENT_TYPES as $value => $label)
+                            @foreach(\App\Models\LeadActivity::documentTypesFor($lead) as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
                             @endforeach
                         </select>
@@ -3786,6 +5154,15 @@
                             </button>
                         </div>
                     </div>
+
+                    @if($lead->isNfs())
+                        {{-- NFS "Other Documents": a description is required
+                             along with the document. --}}
+                        <div id="otherDocumentNoteField" class="mt-3" hidden>
+                            <label class="form-label" for="otherDocumentNote">Description <span class="text-danger">*</span></label>
+                            <textarea id="otherDocumentNote"></textarea>
+                        </div>
+                    @endif
 
                     <button type="button" class="btn ls2-btn-primary mt-3" id="sentBtn" onclick="sendActivity()">
                         <span id="sentBtnText">Sent</span>
@@ -3964,13 +5341,13 @@
                     <div class="stage-timeline-dot"><i class="mdi {{ $loop->first ? 'mdi-flag-variant' : 'mdi-swap-horizontal' }}"></i></div>
                     <div class="stage-timeline-content">
                         <div class="stage-timeline-move">
-                            <span class="status-badge {{ $statusBadgeClasses[$entry->from_status] ?? 'status-progress' }}">{{ \App\Models\Lead::statusLabel($entry->from_status) }}</span>
+                            <span class="status-badge {{ $statusBadgeClasses[$entry->from_status] ?? 'status-progress' }}">{{ $lead->relabel(\App\Models\Lead::statusLabel($entry->from_status)) }}</span>
                             <i class="mdi mdi-arrow-right"></i>
-                            <span class="status-badge {{ $statusBadgeClasses[$entry->to_status] ?? 'status-progress' }}">{{ \App\Models\Lead::statusLabel($entry->to_status) }}</span>
+                            <span class="status-badge {{ $statusBadgeClasses[$entry->to_status] ?? 'status-progress' }}">{{ $lead->relabel(\App\Models\Lead::statusLabel($entry->to_status)) }}</span>
                             @if($loop->first)<span class="stage-timeline-latest">Latest</span>@endif
                         </div>
                         <div class="stage-timeline-meta">
-                            <span><i class="mdi mdi-account-outline"></i> {{ $entry->performed_by_name ?? '-' }}@if($entry->performed_by_role) <em>({{ $entry->performed_by_role }})</em>@endif</span>
+                            <span><i class="mdi mdi-account-outline"></i> {{ $entry->performed_by_name ?? '-' }}@if($entry->performed_by_role) <em>({{ $lead->relabel($entry->performed_by_role) }})</em>@endif</span>
                             <span><i class="mdi mdi-clock-outline"></i> {{ $entry->created_at?->format('d M Y, h:i A') }}</span>
                         </div>
                         @if($entry->note)
@@ -4021,29 +5398,29 @@
                             <tr @class(['history-current' => $loop->last])>
                                 <td class="history-when">{{ $entry->created_at->format('d M Y, h:i A') }}</td>
                                 <td>
-                                    <strong>{{ $entry->action_label }}</strong>
+                                    <strong>{{ $lead->relabel($entry->action_label) }}</strong>
                                     @if($entry->note)<span class="history-note">"{{ $entry->note }}"</span>@endif
                                 </td>
                                 <td>
                                     @if($entry->from_user_name)
                                         {{ $entry->from_user_name }}
-                                        @if($entry->from_role)<span class="history-role">{{ $entry->from_role }}</span>@endif
+                                        @if($entry->from_role)<span class="history-role">{{ $lead->relabel($entry->from_role) }}</span>@endif
                                     @else - @endif
                                 </td>
                                 <td>
                                     @if($entry->to_user_name)
                                         {{ $entry->to_user_name }}
-                                        @if($entry->to_role)<span class="history-role">{{ $entry->to_role }}</span>@endif
+                                        @if($entry->to_role)<span class="history-role">{{ $lead->relabel($entry->to_role) }}</span>@endif
                                     @else - @endif
                                 </td>
                                 <td>
-                                    {{ \App\Models\Lead::statusLabel($entry->from_status) }}
+                                    {{ $lead->relabel(\App\Models\Lead::statusLabel($entry->from_status)) }}
                                     <span class="history-arrow">&rarr;</span>
-                                    {{ \App\Models\Lead::statusLabel($entry->to_status) }}
+                                    {{ $lead->relabel(\App\Models\Lead::statusLabel($entry->to_status)) }}
                                 </td>
                                 <td>
                                     {{ $entry->performed_by_name ?? '-' }}
-                                    @if($entry->performed_by_role)<span class="history-role">{{ $entry->performed_by_role }}</span>@endif
+                                    @if($entry->performed_by_role)<span class="history-role">{{ $lead->relabel($entry->performed_by_role) }}</span>@endif
                                 </td>
                             </tr>
                         @endforeach
@@ -4113,6 +5490,42 @@
 </div>
 @endif
 
+@if($canEditApplicants)
+{{-- Applicant & Address Details editor (NFS) - built by
+     renderApplicantsEditor() from the saved details. --}}
+<div id="applicantsModal" class="reminder-modal-overlay">
+    <div class="reminder-modal-box large applicants-modal">
+
+        <div class="reminder-modal-header">
+            <h5>Applicant &amp; Address Details</h5>
+            <button type="button" class="btn-close" onclick="closeWorkflowModal('applicantsModal')">&times;</button>
+        </div>
+
+        <div class="reminder-modal-body">
+            <p class="workflow-modal-lead">
+                Add the home address and home owner status for the main applicant and every other owner / director.
+                Each person needs {{ \App\Models\LeadApplicant::HISTORY_YEARS }} years of address history - if they have lived at their
+                current address for less than that, add their previous address(es).
+            </p>
+
+            <div id="applicantsEditor"></div>
+
+            <button type="button" class="ls2-btn-outline wf-action applicant-add-person" onclick="addApplicant()">
+                <i class="mdi mdi-account-plus-outline"></i> Add Owner / Director
+            </button>
+
+            <div class="form-error" id="applicantsError" hidden></div>
+        </div>
+
+        <div class="reminder-modal-footer">
+            <button type="button" class="btn btn-light wf-action" onclick="closeWorkflowModal('applicantsModal')">Cancel</button>
+            <button type="button" class="btn btn-primary wf-action" id="saveApplicantsBtn" onclick="saveApplicants()">Save Details</button>
+        </div>
+
+    </div>
+</div>
+@endif
+
 @if($assignViaStage)
 {{-- Assign to AM - a stage change and the Account Manager assignment
      together (POST leads.stage with account_manager_id). Opened by
@@ -4122,14 +5535,14 @@
     <div class="reminder-modal-box">
 
         <div class="reminder-modal-header">
-            <h5>Assign to Account Manager</h5>
+            <h5>Assign to {{ $lead->amLabel() }}</h5>
             <button type="button" class="btn-close" onclick="closeWorkflowModal('assignStageModal')">&times;</button>
         </div>
 
         <div class="reminder-modal-body">
             <p class="workflow-modal-lead">
-                Please change the stage to <strong>{{ \App\Models\Lead::statusLabel(\App\Models\Lead::STATUS_ASSIGN_TO_AM) }}</strong>
-                to assign Lead #{{ $lead->display_id }} to an Account Manager.
+                Please change the stage to <strong>{{ \App\Models\Lead::statusLabel($lead->assignStage()) }}</strong>
+                to assign Lead #{{ $lead->display_id }} to {{ $lead->relabel('an Account Manager') }}.
             </p>
 
             <div class="mb-3">
@@ -4139,8 +5552,8 @@
                         <optgroup label="{{ $group }}">
                             @foreach($stages as $value => $option)
                                 <option value="{{ $value }}"
-                                    @selected($value === \App\Models\Lead::STATUS_ASSIGN_TO_AM)
-                                    @disabled($option['disabled'] || $value === 'sent_back')
+                                    @selected($value === $lead->assignStage())
+                                    @disabled($option['disabled'] || in_array($value, \App\Models\Lead::SEND_BACK_STAGES, true))
                                 >{{ $option['label'] }}</option>
                             @endforeach
                         </optgroup>
@@ -4149,9 +5562,9 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="assignStageAm">Account Manager</label>
+                <label class="form-label" for="assignStageAm">{{ $lead->amLabel() }}</label>
                 <select id="assignStageAm" class="form-select wf-action">
-                    <option value="">Select Account Manager</option>
+                    <option value="">Select {{ $lead->amLabel() }}</option>
                     @foreach($accountManagers as $manager)
                         <option value="{{ $manager->id }}">{{ $manager->name }}</option>
                     @endforeach
@@ -4288,6 +5701,10 @@
 </div>
 @endif
 
+@if($lead->isNfs())
+{{-- NFS "Other Documents" description editor - TinyMCE 7, GPL build from jsDelivr. --}}
+<script src="https://cdn.jsdelivr.net/npm/tinymce@7/tinymce.min.js" referrerpolicy="origin"></script>
+@endif
 <script>
     const quillEdit = new Quill('#quillEditEditor', {
         theme: 'snow',
@@ -4502,7 +5919,7 @@
         }
 
         if (!select.value) {
-            errorBox.textContent = 'Please select an Account Manager.';
+            errorBox.textContent = @json($lead->relabel('Please select an Account Manager.'));
             errorBox.hidden = false;
             return;
         }
@@ -4552,6 +5969,285 @@
     * and it is confirmed first, since the AE is notified.
     * ============================================================
     */
+    const CONTRACT_LIVE = @json(\App\Models\Lead::STATUS_CONTRACT_LIVE);
+    const CONTRACT_DATE_FIELDS = ['contractStartDate', 'contractEndDate'];
+
+    /*
+    * An input's own error, shown under it (its #<id>Error box) with
+    * the red border; an empty message clears it.
+    */
+    function setFieldError(input, message)
+    {
+        if (!input) return;
+
+        const box = document.getElementById(input.id + 'Error');
+
+        input.classList.toggle('is-invalid', !!message);
+        if (box) {
+            box.textContent = message || '';
+            box.hidden = !message;
+        }
+    }
+
+    /*
+    * The CED picker's earliest date: today, or the day after the CSD
+    * when that is later.
+    */
+    function updateContractEndMin()
+    {
+        const start = document.getElementById('contractStartDate');
+        const end = document.getElementById('contractEndDate');
+
+        if (!start || !end) return;
+
+        let min = end.dataset.today;
+
+        if (start.value) {
+            const next = new Date(start.value + 'T00:00:00Z');
+            next.setUTCDate(next.getUTCDate() + 1);
+            const dayAfterStart = next.toISOString().slice(0, 10);
+            if (dayAfterStart > min) min = dayAfterStart;
+        }
+
+        end.min = min;
+    }
+
+    // NFS Submitted (lenders) / Funded (funding details) - field name => input id.
+    const SUBMITTED_TO_LENDERS = @json(\App\Models\Lead::STATUS_SUBMITTED_TO_LENDERS);
+    const FUNDED = @json(\App\Models\Lead::STATUS_FUNDED);
+    const FUNDED_FIELDS = {
+        funded_date: 'fundedDate',
+        funded_amount: 'fundedAmount',
+        payback_amount: 'paybackAmount',
+        loan_term_months: 'loanTermMonths',
+        split_percent: 'splitPercent',
+        funded_lender_id: 'fundedLender',
+        expected_renewal_date: 'expectedRenewalDate',
+    };
+    const FUNDED_FIELD_IDS = Object.values(FUNDED_FIELDS);
+
+    /*
+    * LENDERS QUALIFYING CALCULATOR (NFS) - asks the server which lenders
+    * the customer qualifies for, tags every lender and lists the
+    * eligible ones first. Nothing is ticked - the user picks the lenders.
+    */
+    const LENDER_CALC_FIELDS = {
+        limited_company: 'calcLimitedCompany',
+        monthly_turnover: 'calcMonthlyTurnover',
+        homeowner: 'calcHomeowner',
+        trading_months: 'calcTradingMonths',
+    };
+
+    // A Yes / No toggle's value (its checked radio), or a number box's.
+    function lenderCalcValue(id)
+    {
+        const el = document.getElementById(id);
+        const checked = el.querySelector('input[type="radio"]:checked');
+
+        // Monthly Turnover is shown with commas (50,000) - sent without them.
+        return el.tagName === 'INPUT' ? el.value.replace(/,/g, '').trim() : (checked ? checked.value : '');
+    }
+
+    /*
+    * Adds thousands commas while typing (50000 -> 50,000), keeping up to
+    * two decimals and the caret in place.
+    */
+    function formatMoneyInput(input)
+    {
+        const caret = input.selectionStart;
+        const digitsBefore = input.value.slice(0, caret).replace(/[^\d.]/g, '').length;
+
+        let [whole, ...rest] = input.value.replace(/[^\d.]/g, '').split('.');
+        whole = whole.replace(/^0+(?=\d)/, '');
+        const decimals = rest.length ? '.' + rest.join('').slice(0, 2) : '';
+        const formatted = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + decimals;
+
+        input.value = formatted;
+
+        // Put the caret back after the same number of digits.
+        let pos = 0;
+        for (let seen = 0; pos < formatted.length && seen < digitsBefore; pos++) {
+            if (/[\d.]/.test(formatted[pos])) seen++;
+        }
+        input.setSelectionRange(pos, pos);
+    }
+
+    function checkEligibleLenders()
+    {
+        const fields = Object.fromEntries(Object.entries(LENDER_CALC_FIELDS).map(([field, id]) => [field, document.getElementById(id)]));
+        const values = Object.fromEntries(Object.entries(LENDER_CALC_FIELDS).map(([field, id]) => [field, lenderCalcValue(id)]));
+
+        Object.values(fields).forEach(el => setFieldError(el, ''));
+        const missing = Object.keys(values).filter(field => values[field] === '');
+        missing.forEach(field => setFieldError(fields[field], 'This field is required.'));
+
+        if (missing.length) {
+            (fields[missing[0]].querySelector('input') || fields[missing[0]]).focus();
+            return;
+        }
+
+        // Saved on the lead; the results are shown in place (no page
+        // reload), so a stage already chosen in Lead Stages stays chosen.
+        runWorkflowAction({
+            url: @json(route('leads.eligibleLenders', $lead)),
+            payload: values,
+            button: document.getElementById('lenderCalcBtn'),
+            busyText: 'Checking...',
+            successText: 'Checked',
+            errorEl: document.getElementById('lenderCalcError'),
+            fieldErrors: fields,
+            onSuccess: renderLenderResults,
+        });
+    }
+
+    // Shows a check's result in the calculator and in the Submitted stage's lender list.
+    function renderLenderResults(data)
+    {
+        const lenders = data.lenders || [];
+        const eligible = lenders.filter(l => l.eligible);
+        const notEligible = lenders.filter(l => !l.eligible);
+        const chips = (list, cls) => '<div class="lender-chips">' + list.map(l => `<span class="lender-chip ${cls}">${escapeHtml(l.name)}</span>`).join('') + '</div>';
+
+        // Calculator card
+        const badge = document.getElementById('lenderCalcBadge');
+        if (badge) { badge.textContent = eligible.length; badge.hidden = false; }
+
+        const summary = document.getElementById('lenderCalcSummary');
+        if (summary) {
+            summary.innerHTML =
+                `<span class="lender-calculator-result ${eligible.length ? '' : 'is-none'}">`
+                + `<i class="mdi ${eligible.length ? 'mdi-check-circle-outline' : 'mdi-alert-circle-outline'}"></i> ${escapeHtml(data.message || '')}</span>`
+                + `<span class="lender-calculator-meta">Checked by ${escapeHtml(data.checked_by || '-')} &middot; ${escapeHtml(data.checked_at || '')}</span>`;
+        }
+
+        const btnLabel = document.querySelector('#lenderCalcBtn span');
+        if (btnLabel) btnLabel.textContent = 'Check Again';
+
+        const wrap = document.getElementById('lenderResultsWrap');
+        if (wrap) {
+            wrap.innerHTML = '<div class="lender-results" id="lenderResults">'
+                + `<div class="lender-results-title is-eligible"><i class="mdi mdi-check-decagram"></i> Eligible Lenders (${eligible.length})</div>`
+                + (eligible.length ? chips(eligible, 'is-eligible') : '<p class="text-muted mb-0">None.</p>')
+                + (notEligible.length
+                    ? `<details class="lender-results-more"><summary>Not eligible (${notEligible.length})</summary>${chips(notEligible, '')}</details>`
+                    : '')
+                + '</div>';
+        }
+
+        // Lead Stages - Submitted lender list (the chosen stage is left alone)
+        const list = document.getElementById('stageLenders');
+        if (!list) return;
+
+        const eligibleIds = new Set(eligible.map(l => String(l.id)));
+        const options = Array.from(list.querySelectorAll('.stage-lender-option'));
+
+        options.forEach(option => {
+            const isEligible = eligibleIds.has(option.dataset.lender);
+            const box = option.querySelector('input[type="checkbox"]');
+            const tag = option.querySelector('.lender-eligibility-tag');
+
+            option.classList.toggle('is-eligible', isEligible);
+            option.classList.toggle('is-not-eligible', !isEligible);
+
+            // No wf-action when disabled: endWorkflowBusy() would re-enable it.
+            box.classList.toggle('wf-action', isEligible);
+            box.disabled = !isEligible;
+            if (!isEligible) box.checked = false;
+
+            if (tag) { tag.textContent = isEligible ? 'Eligible' : 'Not eligible'; tag.hidden = false; }
+        });
+
+        // Eligible first, then the usual lender order.
+        options
+            .sort((a, b) => (eligibleIds.has(b.dataset.lender) - eligibleIds.has(a.dataset.lender)) || (a.dataset.order - b.dataset.order))
+            .forEach(option => list.appendChild(option));
+
+        const info = document.getElementById('stageLendersHintInfo');
+        const warning = document.getElementById('stageLendersHintWarning');
+        const selectAll = document.getElementById('selectEligibleLendersBtn');
+        if (info) info.hidden = false;
+        if (warning) warning.hidden = true;
+        if (selectAll) selectAll.hidden = eligible.length === 0;
+
+        setFieldError(list, '');
+    }
+
+    /*
+    * NEXT REVIEW PERIOD (NFS) - set a review date (POST) or remove one
+    * (DELETE); the page reloads after a toast.
+    */
+    function addNextReview()
+    {
+        const date = document.getElementById('nextReviewDate');
+        const note = document.getElementById('nextReviewNote');
+
+        setFieldError(date, '');
+
+        if (!date.value) {
+            setFieldError(date, 'Please choose the next review date.');
+            date.focus();
+            return;
+        }
+
+        runWorkflowAction({
+            url: @json(route('leads.next-reviews.store', $lead)),
+            payload: { review_date: date.value, note: note.value.trim() },
+            button: document.getElementById('nextReviewBtn'),
+            busyText: 'Saving...',
+            successText: 'Saved',
+            errorEl: document.getElementById('nextReviewError'),
+            fieldErrors: { review_date: date, note: note },
+        });
+    }
+
+    function deleteNextReview(id, label, button)
+    {
+        softConfirm({
+            icon: 'mdi-delete-outline',
+            tone: 'warning',
+            title: 'Remove this review?',
+            textHtml: `The next review of <strong>${escapeHtml(label)}</strong> will be removed and no reminder will be sent for it.`,
+            confirmText: 'Remove',
+        }).then(result => {
+            if (!result.isConfirmed) return;
+
+            runWorkflowAction({
+                url: @json(url('/leads/' . $lead->getRouteKey() . '/next-reviews')) + '/' + id,
+                method: 'DELETE',
+                button: button,
+                busyText: 'Removing...',
+                successText: 'Removed',
+            });
+        });
+    }
+
+    // From the Submitted stage's hint: open and scroll to the calculator.
+    function openLenderCalculator(event)
+    {
+        const card = document.getElementById('lenderCalculatorCard');
+        if (!card) return;
+
+        event.preventDefault();
+        const header = card.querySelector('.collapsible-header');
+        if (header && !header.nextElementSibling.classList.contains('is-open')) toggleCard(header);
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Ticks every lender the calculator found eligible.
+    function selectEligibleLenders()
+    {
+        document.querySelectorAll('#stageLenders .stage-lender-option.is-eligible input[type="checkbox"]').forEach(box => { box.checked = true; });
+        setFieldError(document.getElementById('stageLenders'), '');
+    }
+
+    function selectedLenderIds()
+    {
+        return Array.from(document.querySelectorAll('input[name="stage_lender_ids[]"]:checked')).map(box => box.value);
+    }
+
+    // Stages that hand the lead back to its creator (note required) - Lead::SEND_BACK_STAGES.
+    const SEND_BACK_STAGES = @json(\App\Models\Lead::SEND_BACK_STAGES);
+
     function onStageChoice()
     {
         const select = document.getElementById('stageSelect');
@@ -4560,10 +6256,22 @@
 
         if (!select) return;
 
-        const sendingBack = select.value === 'sent_back';
+        const sendingBack = SEND_BACK_STAGES.includes(select.value);
 
-        label.textContent = (sendingBack ? 'What does the AE need to provide? (required)' : 'Stage Notes (required)') + ' - saved to Notes & Documents';
-        note.placeholder = sendingBack ? 'Describe the information or documents the AE needs to add.' : '';
+        document.getElementById('contractDatesFields').hidden = select.value !== CONTRACT_LIVE;
+
+        // NFS Submitted / Funded - their extra fields.
+        const lendersField = document.getElementById('stageLendersField');
+        const fundedFields = document.getElementById('fundedFields');
+        if (lendersField) lendersField.hidden = select.value !== SUBMITTED_TO_LENDERS;
+        if (fundedFields) fundedFields.hidden = select.value !== FUNDED;
+        setFieldError(document.getElementById('stageLenders'), '');
+        FUNDED_FIELD_IDS.forEach(id => setFieldError(document.getElementById(id), ''));
+        updateContractEndMin();
+        CONTRACT_DATE_FIELDS.forEach(id => setFieldError(document.getElementById(id), ''));
+
+        label.textContent = (sendingBack ? @json($lead->relabel('What does the AE need to provide? (required)')) : 'Stage Notes (required)') + ' - saved to Notes & Documents';
+        note.placeholder = sendingBack ? @json($lead->relabel('Describe the information or documents the AE needs to add.')) : '';
     }
 
     function updateLeadStage()
@@ -4592,16 +6300,53 @@
             return;
         }
 
+        if (select.value === CONTRACT_LIVE) {
+            const start = document.getElementById('contractStartDate');
+            const end = document.getElementById('contractEndDate');
+            const startError = !start.value ? 'Please enter the Contract Start Date (CSD).' : '';
+            const endError = !end.value ? 'Please enter the Contract End Date (CED).'
+                : end.value < end.dataset.today ? 'The Contract End Date (CED) cannot be in the past.'
+                : (start.value && end.value <= start.value) ? 'The Contract End Date (CED) must be after the Contract Start Date (CSD).'
+                : '';
+
+            setFieldError(start, startError);
+            setFieldError(end, endError);
+
+            if (startError || endError) {
+                (startError ? start : end).focus();
+                return;
+            }
+        }
+
+        if (select.value === SUBMITTED_TO_LENDERS && !selectedLenderIds().length) {
+            const list = document.getElementById('stageLenders');
+            setFieldError(list, 'Please choose the lenders the application was submitted to.');
+            list.focus();
+            return;
+        }
+
+        if (select.value === FUNDED) {
+            const missing = FUNDED_FIELD_IDS.map(id => document.getElementById(id)).filter(input => !input.value.trim());
+
+            FUNDED_FIELD_IDS.forEach(id => setFieldError(document.getElementById(id), ''));
+            missing.forEach(input => setFieldError(input, 'This field is required.'));
+
+            if (missing.length) {
+                missing[0].focus();
+                return;
+            }
+        }
+
         if (!note.value.trim()) {
-            errorBox.textContent = select.value === 'sent_back'
-                ? 'Please enter the information the AE needs to provide.'
+            errorBox.textContent = SEND_BACK_STAGES.includes(select.value)
+                ? @json($lead->relabel('Please enter the information the AE needs to provide.'))
                 : 'Please enter the stage notes.';
             errorBox.hidden = false;
             note.focus();
             return;
         }
 
-        if (select.value !== 'sent_back') {
+        if (!SEND_BACK_STAGES.includes(select.value)) {
             submitLeadStage();
             return;
         }
@@ -4609,7 +6354,7 @@
         softConfirm({
             icon: 'mdi-undo-variant',
             tone: 'warning',
-            title: 'Send this lead back to the AE?',
+            title: @json($lead->relabel('Send this lead back to the AE?')),
             textHtml: `<strong>${escapeHtml(select.dataset.ae)}</strong> will be notified, and can edit the lead and add the required information until its stage is changed again.`,
             confirmText: 'Send Back',
         }).then(result => {
@@ -4672,7 +6417,8 @@
     * ASSIGN TO AM - the stage change and the Account Manager in one
     * request (POST /leads/{lead}/stage with account_manager_id).
     */
-    const ASSIGN_TO_AM = @json(\App\Models\Lead::STATUS_ASSIGN_TO_AM);
+    // This product's assignment stage (Assign to AM / Lead Assigned to FM).
+    const ASSIGN_TO_AM = @json($lead->assignStage());
 
     function openAssignStageModal({ amId = '', note = '' } = {})
     {
@@ -4698,7 +6444,7 @@
         errorBox.hidden = true;
 
         const error = !stage.value ? 'Please choose a stage.'
-            : !am.value ? 'Please select an Account Manager.'
+            : !am.value ? @json($lead->relabel('Please select an Account Manager.'))
             : !note.value.trim() ? 'Please enter the stage notes.'
             : null;
 
@@ -4724,8 +6470,23 @@
 
         runWorkflowAction({
             url: @json(route('leads.stage', $lead)),
-            payload: { status: select.value, note: document.getElementById('stageNote').value.trim() },
+            payload: Object.assign(
+                { status: select.value, note: document.getElementById('stageNote').value.trim() },
+                select.value === CONTRACT_LIVE ? {
+                    contract_start_date: document.getElementById('contractStartDate').value,
+                    contract_end_date: document.getElementById('contractEndDate').value,
+                } : {},
+                select.value === SUBMITTED_TO_LENDERS ? { lender_ids: selectedLenderIds() } : {},
+                select.value === FUNDED
+                    ? Object.fromEntries(Object.entries(FUNDED_FIELDS).map(([field, id]) => [field, document.getElementById(id).value]))
+                    : {}
+            ),
             button: document.getElementById('stageBtn'),
+            fieldErrors: Object.assign({
+                contract_start_date: document.getElementById('contractStartDate'),
+                contract_end_date: document.getElementById('contractEndDate'),
+                lender_ids: document.getElementById('stageLenders'),
+            }, Object.fromEntries(Object.entries(FUNDED_FIELDS).map(([field, id]) => [field, document.getElementById(id)]))),
             busyText: 'Updating stage...',
             successText: 'Stage updated',
             errorEl: document.getElementById('stageError'),
@@ -4837,6 +6598,11 @@
         });
     }
 
+    function successToast(message)
+    {
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: message, showConfirmButton: false, timer: 2500, timerProgressBar: true });
+    }
+
     function workflowErrorToast(message)
     {
         Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: message, showConfirmButton: false, timer: 3500 });
@@ -4873,7 +6639,7 @@
     * control that was clicked), busyText, successText, errorEl
     * (optional inline error box - otherwise a toast is used).
     */
-    function runWorkflowAction({ url, method = 'POST', payload, button, busyText, successText, errorEl })
+    function runWorkflowAction({ url, method = 'POST', payload, button, busyText, successText, errorEl, fieldErrors = {}, onSuccess = null })
     {
         if (workflowBusy) return;
 
@@ -4904,7 +6670,23 @@
         .then(res => res.json().catch(() => ({})).then(body => ({ ok: res.ok, body })))
         .then(({ ok, body }) => {
             if (!ok) {
-                const firstError = body && body.errors && Object.values(body.errors)[0];
+                const errors = Object.assign({}, body && body.errors);
+
+                // Errors for a field in fieldErrors show under that field.
+                const fieldKeys = Object.keys(errors).filter(key => fieldErrors[key]);
+                fieldKeys.forEach(key => {
+                    setFieldError(fieldErrors[key], errors[key][0]);
+                    delete errors[key];
+                });
+
+                const firstError = Object.values(errors)[0];
+
+                if (fieldKeys.length && !firstError) {
+                    endWorkflowBusy(button);
+                    fieldErrors[fieldKeys[0]].focus();
+                    return;
+                }
+
                 fail((firstError && firstError[0]) || (body && body.message) || 'Something went wrong. Please try again.');
                 return;
             }
@@ -4914,6 +6696,15 @@
             if (body && body.expanded && body.lead_id) {
                 showWorkflowSuccess(button, successText);
                 window.location.href = `{{ url('/leads') }}/${body.lead_id}`;
+                return;
+            }
+
+            // onSuccess: the caller updates the page itself - no reload,
+            // so whatever else the user has chosen on the page stays.
+            if (typeof onSuccess === 'function') {
+                endWorkflowBusy(button);
+                onSuccess(body);
+                successToast(body.message || successText);
                 return;
             }
 
@@ -5107,7 +6898,8 @@
 
         const label = {
             closed: 'Lead Closed',
-            sent_back: 'Sent Back to AE',
+            sent_back: @json($lead->relabel('Sent Back to AE')),
+            resubmitted: 'Resubmitted to MIS',
             stage_changed: 'Stage Changed',
             hold: 'Lead On Hold',
             lost: 'Lead Lost',
@@ -5338,6 +7130,365 @@
         });
     }
 
+@if($canEditApplicants)
+    @php
+        $applicantsData = $applicants->map(fn ($applicant) => [
+            'name' => $applicant->name ?? '',
+            'date_of_birth' => $applicant->date_of_birth?->format('Y-m-d') ?? '',
+            'email' => $applicant->email ?? '',
+            'mobile_no' => $applicant->mobile_no ?? '',
+            'home_owner_status' => $applicant->home_owner_status,
+            'addresses' => $applicant->addresses->map(fn ($address) => [
+                'address' => $address->address,
+                'living_since' => $address->living_since->format('Y-m-d'),
+            ])->values()->all(),
+        ])->values()->all();
+    @endphp
+    /*
+    * APPLICANT & ADDRESS DETAILS (NFS) - an editor for the main
+    * applicant (index 0 - their personal details are the lead's) and
+    * every other owner / director. Typing updates applicantsState;
+    * adding / removing a person or address re-renders. Saved as a whole
+    * (PUT leads.applicants.update); the server checks the same 3-year
+    * address history rule shown live here.
+    */
+    const APPLICANT_STATUSES = @json(\App\Models\LeadApplicant::HOME_OWNER_STATUSES);
+    const APPLICANT_HISTORY_YEARS = {{ \App\Models\LeadApplicant::HISTORY_YEARS }};
+    const APPLICANT_PRIMARY_NAME = @json($lead->customer_name ?? $lead->contact_person ?? '');
+    const SAVED_APPLICANTS = @json($applicantsData);
+
+    let applicantsState = [];
+
+    const blankAddress = () => ({ address: '', living_since: '' });
+    const blankApplicant = () => ({ name: '', date_of_birth: '', email: '', mobile_no: '', home_owner_status: '', addresses: [blankAddress()] });
+
+    function todayIso()
+    {
+        const d = new Date();
+
+        return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+    }
+
+    // Whole months from fromIso to toIso (today by default).
+    function monthsBetween(fromIso, toIso)
+    {
+        const [fy, fm, fd] = fromIso.split('-').map(Number);
+        const [ty, tm, td] = (toIso || todayIso()).split('-').map(Number);
+
+        let months = (ty - fy) * 12 + (tm - fm);
+        if (td < fd) months--;
+
+        return Math.max(0, months);
+    }
+
+    function periodText(months)
+    {
+        const y = Math.floor(months / 12);
+        const m = months % 12;
+        const parts = [];
+
+        if (y) parts.push(y + (y === 1 ? ' year' : ' years'));
+        if (m) parts.push(m + (m === 1 ? ' month' : ' months'));
+
+        return parts.length ? parts.join(' ') : 'less than a month';
+    }
+
+    function applicantCoverage(person)
+    {
+        const dates = person.addresses.map(a => a.living_since).filter(Boolean).sort();
+
+        if (!dates.length) return { complete: false, text: 'Enter the Living Since date to check the ' + APPLICANT_HISTORY_YEARS + '-year address history.' };
+
+        const months = monthsBetween(dates[0]);
+
+        // The same rule as the server: the oldest address started on or before today minus 3 years.
+        const complete = dates[0] <= todayIso().replace(/^\d{4}/, y => String(Number(y) - APPLICANT_HISTORY_YEARS));
+
+        return complete
+            ? { complete: true, text: 'Address history covers ' + periodText(months) + ' - ' + APPLICANT_HISTORY_YEARS + ' years complete.' }
+            : { complete: false, text: 'Address history covers only ' + periodText(months) + ' - add the previous address to complete ' + APPLICANT_HISTORY_YEARS + ' years.' };
+    }
+
+    function applicantFieldHtml(i, field, label, type, value, extra = '')
+    {
+        return `<div>
+            <label class="form-label">${label}</label>
+            <input type="${type}" class="form-control" data-person="${i}" data-field="${field}" value="${escapeHtml(value || '')}" ${extra}>
+            <span class="applicant-field-error" data-error="applicants.${i}.${field}" hidden></span>
+        </div>`;
+    }
+
+    function applicantHtml(person, i)
+    {
+        const primary = i === 0;
+        const title = primary
+            ? 'Main Applicant' + (APPLICANT_PRIMARY_NAME ? ' - ' + escapeHtml(APPLICANT_PRIMARY_NAME) : '')
+            : 'Owner / Director ' + i;
+
+        const personal = primary ? '' : `<div class="applicant-editor-grid">
+            ${applicantFieldHtml(i, 'name', 'Name <span class="text-danger">*</span>', 'text', person.name, 'maxlength="255"')}
+            ${applicantFieldHtml(i, 'date_of_birth', 'Date of Birth <span class="text-danger">*</span>', 'date', person.date_of_birth, `max="${todayIso()}"`)}
+            ${applicantFieldHtml(i, 'email', 'Email', 'email', person.email, 'maxlength="255"')}
+            ${applicantFieldHtml(i, 'mobile_no', 'Mobile (10 digits)', 'text', person.mobile_no, 'maxlength="10" inputmode="numeric"')}
+        </div>`;
+
+        const statusOptions = APPLICANT_STATUSES.map(status =>
+            `<option value="${escapeHtml(status)}" ${person.home_owner_status === status ? 'selected' : ''}>${escapeHtml(status)}</option>`
+        ).join('');
+
+        const addresses = person.addresses.map((address, j) => `<div class="applicant-editor-address">
+            <div>
+                <label class="form-label">${j === 0 ? 'Current Home Address' : 'Previous Address ' + j} <span class="text-danger">*</span></label>
+                <textarea class="form-control" rows="2" maxlength="2000" data-person="${i}" data-address="${j}" data-field="address">${escapeHtml(address.address || '')}</textarea>
+                <span class="applicant-field-error" data-error="applicants.${i}.addresses.${j}.address" hidden></span>
+            </div>
+            <div>
+                <label class="form-label">Living Since <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" max="${todayIso()}" data-person="${i}" data-address="${j}" data-field="living_since" value="${escapeHtml(address.living_since || '')}">
+                <span class="applicant-field-error" data-error="applicants.${i}.addresses.${j}.living_since" hidden></span>
+            </div>
+            ${j === 0 ? '<span></span>' : `<button type="button" class="applicant-remove-btn is-icon" title="Remove address" onclick="removeApplicantAddress(${i}, ${j})"><i class="mdi mdi-close-circle-outline"></i></button>`}
+        </div>`).join('');
+
+        const coverage = applicantCoverage(person);
+
+        return `<div class="applicant-editor-person">
+            <div class="applicant-editor-head">
+                <strong>${title}</strong>
+                ${primary ? '' : `<button type="button" class="applicant-remove-btn" onclick="removeApplicant(${i})"><i class="mdi mdi-delete-outline"></i> Remove</button>`}
+            </div>
+            ${personal}
+            <div class="applicant-editor-grid">
+                <div>
+                    <label class="form-label">Home Owner Status <span class="text-danger">*</span></label>
+                    <select class="form-select" data-person="${i}" data-field="home_owner_status">
+                        <option value="">Select status</option>
+                        ${statusOptions}
+                    </select>
+                    <span class="applicant-field-error" data-error="applicants.${i}.home_owner_status" hidden></span>
+                </div>
+            </div>
+            ${addresses}
+            <div class="applicant-coverage ${coverage.complete ? 'is-complete' : ''}" id="applicantCoverage${i}">
+                <span><i class="mdi ${coverage.complete ? 'mdi-check-circle-outline' : 'mdi-alert-outline'}"></i> <span class="applicant-coverage-text">${coverage.text}</span></span>
+                <button type="button" class="ls2-btn-outline" onclick="addApplicantAddress(${i})"><i class="mdi mdi-plus"></i> Add Previous Address</button>
+            </div>
+            <span class="applicant-field-error" data-error="applicants.${i}.addresses" hidden></span>
+        </div>`;
+    }
+
+    function renderApplicantsEditor()
+    {
+        document.getElementById('applicantsEditor').innerHTML = applicantsState.map(applicantHtml).join('');
+    }
+
+    function refreshApplicantCoverage(i)
+    {
+        const box = document.getElementById('applicantCoverage' + i);
+        if (!box) return;
+
+        const coverage = applicantCoverage(applicantsState[i]);
+        box.classList.toggle('is-complete', coverage.complete);
+        box.querySelector('.mdi').className = 'mdi ' + (coverage.complete ? 'mdi-check-circle-outline' : 'mdi-alert-outline');
+        box.querySelector('.applicant-coverage-text').textContent = coverage.text;
+    }
+
+    function openApplicantsEditor()
+    {
+        applicantsState = SAVED_APPLICANTS.length
+            ? JSON.parse(JSON.stringify(SAVED_APPLICANTS))
+            : [blankApplicant()];
+
+        document.getElementById('applicantsError').hidden = true;
+        renderApplicantsEditor();
+        openWorkflowModal('applicantsModal');
+    }
+
+    function addApplicant()
+    {
+        applicantsState.push(blankApplicant());
+        renderApplicantsEditor();
+    }
+
+    function removeApplicant(i)
+    {
+        applicantsState.splice(i, 1);
+        renderApplicantsEditor();
+    }
+
+    function addApplicantAddress(i)
+    {
+        applicantsState[i].addresses.push(blankAddress());
+        renderApplicantsEditor();
+    }
+
+    function removeApplicantAddress(i, j)
+    {
+        applicantsState[i].addresses.splice(j, 1);
+        renderApplicantsEditor();
+    }
+
+    document.addEventListener('input', applicantFieldChanged);
+    document.addEventListener('change', applicantFieldChanged);
+
+    function applicantFieldChanged(e)
+    {
+        const el = e.target;
+        if (!el.closest || !el.closest('#applicantsEditor') || el.dataset.person === undefined) return;
+
+        const person = applicantsState[Number(el.dataset.person)];
+
+        if (el.dataset.address !== undefined) {
+            person.addresses[Number(el.dataset.address)][el.dataset.field] = el.value;
+        } else {
+            person[el.dataset.field] = el.value;
+        }
+
+        if (el.dataset.field === 'living_since') refreshApplicantCoverage(Number(el.dataset.person));
+    }
+
+    function saveApplicants()
+    {
+        const button = document.getElementById('saveApplicantsBtn');
+        const errorBox = document.getElementById('applicantsError');
+
+        if (workflowBusy) return;
+
+        errorBox.hidden = true;
+        document.querySelectorAll('#applicantsEditor [data-error]').forEach(el => { el.hidden = true; el.textContent = ''; });
+
+        startWorkflowBusy(button, 'Saving...');
+
+        fetch(@json(route('leads.applicants.update', $lead)), {
+            method: 'PUT',
+            headers: { 'X-CSRF-TOKEN': csrfToken(), 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ applicants: applicantsState }),
+        })
+        .then(res => res.json().catch(() => ({})).then(body => ({ ok: res.ok, body })))
+        .then(({ ok, body }) => {
+            if (ok) {
+                showWorkflowSuccess(button, 'Saved');
+                reloadAfterToast(body.message || 'Details saved');
+                return;
+            }
+
+            endWorkflowBusy(button);
+
+            // Each error under its own field; anything without one in the summary.
+            let first = null;
+            let unplaced = null;
+
+            Object.entries((body && body.errors) || {}).forEach(([key, messages]) => {
+                const slot = document.querySelector(`#applicantsEditor [data-error="${key}"]`);
+
+                if (slot) {
+                    slot.textContent = messages[0];
+                    slot.hidden = false;
+                    first = first || slot;
+                } else {
+                    unplaced = unplaced || messages[0];
+                }
+            });
+
+            if (unplaced || !first) {
+                errorBox.textContent = unplaced || (body && body.message) || 'Could not save the details. Please try again.';
+                errorBox.hidden = false;
+            } else {
+                errorBox.textContent = 'Please correct the highlighted fields.';
+                errorBox.hidden = false;
+            }
+
+            if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        })
+        .catch(() => {
+            endWorkflowBusy(button);
+            errorBox.textContent = 'Could not reach the server. Please check your connection and try again.';
+            errorBox.hidden = false;
+        });
+    }
+@endif
+
+    /*
+    * VOICE LOG (NFS) - one or more recordings per upload
+    * (POST /leads/{lead}/voice-logs), same picker as Contract; the page
+    * reloads (after a toast) so the new recordings show with a player.
+    */
+    document.addEventListener('DOMContentLoaded', function () {
+        const fileInput = document.getElementById('voiceLogFiles');
+        const fieldWrapper = document.getElementById('voiceLogFileField');
+        const nameField = document.getElementById('voiceLogFileName');
+        const chosen = document.getElementById('voiceLogChosen');
+
+        if (!fileInput || !fieldWrapper || !nameField) return;
+
+        fieldWrapper.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', () => {
+            const files = Array.from(fileInput.files);
+
+            nameField.value = files.length === 1 ? files[0].name : (files.length ? files.length + ' recordings chosen' : '');
+            nameField.classList.toggle('has-file', files.length > 0);
+
+            chosen.innerHTML = files.map(f => `<span class="activity-file-chip"><i class="mdi mdi-microphone-outline"></i>${escapeHtml(f.name)} &middot; ${formatFileSize(f.size)}</span>`).join('');
+            chosen.hidden = files.length < 2;
+        });
+    });
+
+    // Only one recording plays at a time.
+    document.addEventListener('play', function (e) {
+        if (!e.target.classList || !e.target.classList.contains('voice-log-player')) return;
+
+        document.querySelectorAll('.voice-log-player').forEach(player => {
+            if (player !== e.target) player.pause();
+        });
+    }, true);
+
+    function uploadVoiceLogs()
+    {
+        const fileInput = document.getElementById('voiceLogFiles');
+        const errorBox = document.getElementById('voiceLogError');
+        const button = document.getElementById('voiceLogUploadBtn');
+
+        errorBox.hidden = true;
+
+        if (!fileInput.files.length) {
+            errorBox.textContent = 'Please choose at least one recording.';
+            errorBox.hidden = false;
+            return;
+        }
+
+        const formData = new FormData();
+        Array.from(fileInput.files).forEach(file => formData.append('files[]', file));
+
+        setButtonLoading(button, 'Uploading...');
+
+        fetch(@json(route('leads.voice-logs.store', $lead)), {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': csrfToken(), 'Accept': 'application/json' },
+            body: formData,
+        })
+        .then(res => res.json().catch(() => ({})).then(body => ({ ok: res.ok, status: res.status, body })))
+        .then(({ ok, status, body }) => {
+            if (!ok) {
+                const firstError = body && body.errors && Object.values(body.errors)[0];
+                resetButtonLoading(button);
+                errorBox.textContent = (firstError && firstError[0])
+                    || (status === 413 ? 'The recordings are too large to upload in one go. Please upload fewer at a time.' : null)
+                    || (body && body.message)
+                    || 'Could not upload the recordings. Please try again.';
+                errorBox.hidden = false;
+                return;
+            }
+
+            reloadAfterToast(body.message || 'Voice log uploaded');
+        })
+        .catch(() => {
+            resetButtonLoading(button);
+            errorBox.textContent = 'Could not reach the server. Please check your connection and try again.';
+            errorBox.hidden = false;
+        });
+    }
+
     /*
     * Document Type: names the upload ("Upload LOA", ...) - a document
     * is required for every type.
@@ -5346,10 +7497,62 @@
     {
         const type = document.getElementById('documentType').value;
 
+        toggleOtherDocumentNote(type);
+
         document.getElementById('documentTypeHint').hidden = !!type;
 
         const label = document.getElementById('documentType').selectedOptions[0].textContent.trim();
         document.getElementById('documentFileLabel').textContent = type ? `Upload ${label}` : 'Upload Document';
+    }
+
+    /*
+    * NFS "Other Documents" - a TinyMCE description box, shown and
+    * required only for that type. Started on first use.
+    */
+    const OTHER_NOTE_REQUIRED = @json($lead->isNfs());
+    const OTHER_DOCUMENT_TYPE = @json(\App\Models\LeadActivity::DOCUMENT_TYPE_OTHER);
+    let otherNoteEditor = null;
+
+    function needsOtherNote(type)
+    {
+        return OTHER_NOTE_REQUIRED && type === OTHER_DOCUMENT_TYPE;
+    }
+
+    function toggleOtherDocumentNote(type)
+    {
+        const field = document.getElementById('otherDocumentNoteField');
+        if (!field) return;
+
+        field.hidden = !needsOtherNote(type);
+
+        if (!field.hidden && !otherNoteEditor && window.tinymce) {
+            tinymce.init({
+                selector: '#otherDocumentNote',
+                license_key: 'gpl',
+                menubar: false,
+                branding: false,
+                promotion: false,
+                height: 220,
+                plugins: 'lists link autolink',
+                toolbar: 'undo redo | bold italic underline | bullist numlist | link | removeformat',
+                valid_elements: 'p,br,strong/b,em/i,u,s,ul,ol,li,a[href|target|rel],blockquote',
+                link_default_target: '_blank',
+                setup: editor => { otherNoteEditor = editor; },
+            });
+        }
+    }
+
+    function otherNoteHtml()
+    {
+        if (otherNoteEditor) return otherNoteEditor.getContent().trim();
+        return (document.getElementById('otherDocumentNote')?.value || '').trim();
+    }
+
+    function otherNoteIsBlank(html)
+    {
+        const box = document.createElement('div');
+        box.innerHTML = html;
+        return box.textContent.replace(/\u00a0/g, ' ').trim() === '';
     }
 
     function composerError(message)
@@ -5382,6 +7585,14 @@
             return;
         }
 
+        const noteHtml = needsOtherNote(documentType) ? otherNoteHtml() : '';
+
+        if (needsOtherNote(documentType) && otherNoteIsBlank(noteHtml)) {
+            composerError('Please enter the description for Other Documents.');
+            otherNoteEditor?.focus();
+            return;
+        }
+
         const btn = document.getElementById('sentBtn');
         if (btn.classList.contains('is-loading')) return;
         setButtonLoading(btn, 'Uploading...');
@@ -5389,6 +7600,7 @@
         const formData = new FormData();
         formData.append('document_type', documentType);
         formData.append('file', fileInput.files[0]);
+        if (noteHtml) formData.append('content', noteHtml);
 
         fetch(`/leads/${leadId}/activities`, {
             method: 'POST',
@@ -5403,6 +7615,7 @@
             if (result.success) {
                 fileInput.value = '';
                 resetDocumentFileField();
+                otherNoteEditor?.setContent('');
                 document.getElementById('documentType').value = '';
                 applyDocumentType();
                 upsertActivityItem(result.activity);
@@ -5612,7 +7825,7 @@
             lead_closed: 'mdi-check-circle-outline',
             lead_on_hold: 'mdi-pause-circle-outline',
             lead_lost: 'mdi-close-circle-outline',
-            pricing_approved: 'mdi-check-decagram-outline',
+            pricing_approved: 'mdi-check-decagram',
             pricing_declined: 'mdi-cash-remove',
         };
 
@@ -6112,8 +8325,8 @@
 
         const nowVisible = box.classList.toggle('d-none') === false;
         toggle.innerHTML = nowVisible
-            ? '<i class="mdi mdi-calculator-variant-outline"></i> Hide Calculation'
-            : '<i class="mdi mdi-calculator-variant-outline"></i> View Calculation';
+            ? '<i class="mdi mdi-calculator-variant"></i> Hide Calculation'
+            : '<i class="mdi mdi-calculator-variant"></i> View Calculation';
     }
 
     function loadPricingHistoryAndRefreshSummary()

@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Support\LeadStages;
+use App\Support\RoleLabels;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -28,6 +31,9 @@ class Lead extends Model
         'company_business_name',
         'company_number',
         'business_start_date',
+        'contract_start_date',
+        'contract_end_date',
+        'renewal_reminder_sent_at',
         'business_type',
         'business_registered_address',
         'business_trading_address',
@@ -84,6 +90,22 @@ class Lead extends Model
         'hold_at' => 'datetime',
         'lost_at' => 'datetime',
         'business_start_date' => 'date',
+        'contract_start_date' => 'date',
+        'contract_end_date' => 'date',
+        'renewal_reminder_sent_at' => 'datetime',
+        // NFS "Funded" stage details - set by the workflow only (not fillable).
+        'funded_date' => 'date',
+        'funded_amount' => 'decimal:2',
+        'payback_amount' => 'decimal:2',
+        'loan_term_months' => 'integer',
+        'split_percent' => 'decimal:2',
+        'expected_renewal_date' => 'date',
+        // Lenders Qualifying Calculator (NFS) - set by LenderEligibilityController only.
+        'calc_limited_company' => 'boolean',
+        'calc_monthly_turnover' => 'decimal:2',
+        'calc_homeowner' => 'boolean',
+        'calc_trading_months' => 'integer',
+        'calc_checked_at' => 'datetime',
         'lead_date' => 'date',
         'pending_sites' => 'array',
         'fuel_types' => 'array',
@@ -188,6 +210,31 @@ class Lead extends Model
     public const STATUS_CONTRACT_LIVE = 'contract_live';
 
     /**
+     * NFS Lead Staging - the MIS stages (the "MIS" group in Stage
+     * Management, NFS only). A published NFS lead starts at Assigned to
+     * MIS (LeadObserver::saving()); MIS moves it on from there, with a
+     * note. Lead Assigned to FM is set together with assigning the
+     * Funding Manager (like Assign to AM), and Lead Sent back to FS/AE
+     * hands the lead back to its Funding Specialist to edit
+     * (AE_RETURN_STAGES).
+     */
+    public const STATUS_ASSIGNED_TO_MIS = 'assigned_to_mis';
+    public const STATUS_ASSIGNED_TO_FM = 'assigned_to_fm';
+    public const STATUS_SENT_BACK_TO_FS = 'sent_back_to_fs';
+    public const STATUS_VOICE_LOG_ATTACHED = 'voice_log_attached';
+    public const STATUS_VOICE_LOG_NOT_FOUND = 'voice_log_not_found';
+    public const STATUS_LEAD_REJECTED = 'lead_rejected';
+
+    /**
+     * NFS Lead Staging - the Funding Manager stages that ask for more
+     * than a note (the rest are only keys in Stage Management):
+     * Submitted - the lenders the application went to (lead_lender);
+     * Funded - the funding details (funded_* columns).
+     */
+    public const STATUS_SUBMITTED_TO_LENDERS = 'submitted_to_lenders';
+    public const STATUS_FUNDED = 'funded';
+
+    /**
      * The seeded draft stages, picked in the Save dialog of an AU Savers
      * lead (see draftStages() - managed in Stage Management). The lead
      * stays a draft (status "draft") - only leads.draft_stage remembers
@@ -226,6 +273,25 @@ class Lead extends Model
     public const AE_RETURN_STAGES = [
         self::STATUS_SENT_BACK,
         self::STATUS_METER_INFO_INCORRECT,
+        self::STATUS_SENT_BACK_TO_FS,
+    ];
+
+    /**
+     * Of AE_RETURN_STAGES, the ones that need an AE creator to send
+     * the lead to, and a note saying what they must provide.
+     */
+    public const SEND_BACK_STAGES = [
+        self::STATUS_SENT_BACK,
+        self::STATUS_SENT_BACK_TO_FS,
+    ];
+
+    /**
+     * Stages set together with assigning the Account / Funding Manager
+     * (the lead page's Assign modal) - never on their own.
+     */
+    public const ASSIGN_STAGES = [
+        self::STATUS_ASSIGN_TO_AM,
+        self::STATUS_ASSIGNED_TO_FM,
     ];
 
     /**
@@ -415,7 +481,43 @@ class Lead extends Model
             return self::draftStageLabels()[$this->draft_stage];
         }
 
-        return self::statusLabel($this->status);
+        // "With Account Manager" reads "With Funding Manager" on NFS.
+        return $this->relabel(self::statusLabel($this->status));
+    }
+
+    /**
+     * What this lead's product calls the Account Manager role -
+     * "Funding Manager" on NFS (see RoleLabels).
+     */
+    public function amLabel(): string
+    {
+        return RoleLabels::accountManager((int) $this->product_id);
+    }
+
+    /**
+     * What this lead's product calls the Account Executive role -
+     * "Funding Specialist" on NFS (see RoleLabels).
+     */
+    public function aeLabel(): string
+    {
+        return RoleLabels::accountExecutive((int) $this->product_id);
+    }
+
+    /**
+     * The user's role name as this lead's product calls it.
+     */
+    public function roleLabel(?User $user): ?string
+    {
+        return RoleLabels::forUser($user, (int) $this->product_id);
+    }
+
+    /**
+     * A sentence or label reworded for this lead's product - see
+     * RoleLabels::apply().
+     */
+    public function relabel(?string $text): ?string
+    {
+        return RoleLabels::apply($text, (int) $this->product_id);
     }
 
     public function isDraft(): bool
@@ -496,13 +598,43 @@ class Lead extends Model
     }
 
     /**
+     * This product's "send back to the AE" stage: Lead Sent back to
+     * FS/AE on NFS, Sent Back to AE otherwise.
+     */
+    public function sendBackStage(): string
+    {
+        return $this->isNfs() ? self::STATUS_SENT_BACK_TO_FS : self::STATUS_SENT_BACK;
+    }
+
+    /**
+     * This product's assignment stage (set with the Account / Funding
+     * Manager): Lead Assigned to FM on NFS, Assign to AM otherwise.
+     */
+    public function assignStage(): string
+    {
+        return $this->isNfs() ? self::STATUS_ASSIGNED_TO_FM : self::STATUS_ASSIGN_TO_AM;
+    }
+
+    /**
+     * NFS qualification: MIS reviews an Open lead (and its voice log)
+     * and either assigns it to a Funding Manager (qualified) or sends
+     * it back to its Funding Specialist (not qualified) - see
+     * LeadWorkflowService::sendBackNotQualified().
+     */
+    public function awaitsQualification(): bool
+    {
+        return $this->isNfs() && $this->status === self::STATUS_PUBLISHED;
+    }
+
+    /**
      * Whether the Lead Staging section applies to this lead: a
      * product with a Pricing section (AU Savers - see
-     * requiresPricing()), whether or not it is assigned.
+     * requiresPricing()) or NFS (its MIS stages), whether or not it is
+     * assigned.
      */
     public function hasStaging(): bool
     {
-        return $this->requiresPricing();
+        return $this->requiresPricing() || $this->isNfs();
     }
 
     /**
@@ -543,7 +675,21 @@ class Lead extends Model
      */
     public static function stageGroupsFor(User $user, ?int $productId = null): array
     {
-        return self::stages()->groupedFor($user, $productId);
+        $groups = self::stages()->groupedFor($user, $productId);
+
+        // Lead Submitted to Pricing is AU Savers' publish stage - no
+        // other product's lead is ever moved to it.
+        if ($productId !== null && $productId !== Product::AU_SAVERS_ID) {
+            foreach ($groups as $group => $stages) {
+                unset($groups[$group][self::STATUS_LEAD_SUBMITTED_TO_PRICING]);
+
+                if ($groups[$group] === []) {
+                    unset($groups[$group]);
+                }
+            }
+        }
+
+        return $groups;
     }
 
     /**
@@ -868,6 +1014,101 @@ class Lead extends Model
         return $this->hasMany(LeadDocument::class)->latest()->latest('id');
     }
 
+    /**
+     * Call recordings (the Voice Log section, NFS), newest first - see
+     * LeadVoiceLogController.
+     */
+    /**
+     * Lenders the application was submitted to (NFS "Submitted" stage),
+     * in the order they were first recorded.
+     */
+    public function submittedLenders(): BelongsToMany
+    {
+        return $this->belongsToMany(Lender::class)
+            ->withPivot('submitted_by')
+            ->withTimestamps()
+            ->orderBy('lead_lender.id');
+    }
+
+    /** Next Review Period entries (NFS), latest review date first. */
+    public function nextReviews(): HasMany
+    {
+        return $this->hasMany(LeadNextReview::class)->orderByDesc('review_date')->orderByDesc('id');
+    }
+
+    /** Whether the Lenders Qualifying Calculator has been run on this lead. */
+    public function hasLenderCalculation(): bool
+    {
+        return $this->calc_checked_at !== null;
+    }
+
+    /**
+     * Every lender, each marked eligible or not for the calculator's
+     * saved details (see Lender::isEligible()) - empty until it's run.
+     *
+     * @return \Illuminate\Support\Collection<int, array{lender: Lender, eligible: bool}>
+     */
+    public function lenderEligibility(): \Illuminate\Support\Collection
+    {
+        if (!$this->hasLenderCalculation()) {
+            return collect();
+        }
+
+        return Lender::ordered()->get()->map(fn (Lender $lender) => [
+            'lender' => $lender,
+            'eligible' => $lender->isEligible(
+                (bool) $this->calc_homeowner,
+                (bool) $this->calc_limited_company,
+                (float) $this->calc_monthly_turnover,
+                (int) $this->calc_trading_months,
+            ),
+        ]);
+    }
+
+    /** @return array<int, int> ids of the lenders the saved calculation found eligible */
+    public function eligibleLenderIds(): array
+    {
+        return $this->lenderEligibility()->where('eligible', true)->map(fn ($row) => $row['lender']->id)->values()->all();
+    }
+
+    /** The saved calculator details as one line, e.g. for the stage note. */
+    public function lenderCalculationSummary(): ?string
+    {
+        if (!$this->hasLenderCalculation()) {
+            return null;
+        }
+
+        return 'Limited Company ' . ($this->calc_limited_company ? 'Yes' : 'No')
+            . ', Monthly Turnover £' . number_format((float) $this->calc_monthly_turnover, 2)
+            . ', Homeowner ' . ($this->calc_homeowner ? 'Yes' : 'No')
+            . ', Trading Months ' . (int) $this->calc_trading_months;
+    }
+
+    public function calculatorCheckedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'calc_checked_by')->withTrashed();
+    }
+
+    /** The lender on the NFS "Funded" stage. */
+    public function fundedLender(): BelongsTo
+    {
+        return $this->belongsTo(Lender::class, 'funded_lender_id');
+    }
+
+    public function voiceLogs(): HasMany
+    {
+        return $this->hasMany(LeadVoiceLog::class)->latest()->latest('id');
+    }
+
+    /**
+     * Applicant & Address Details (NFS): the main applicant first, then
+     * the other owners / directors - see LeadApplicantController.
+     */
+    public function applicants(): HasMany
+    {
+        return $this->hasMany(LeadApplicant::class)->orderByDesc('is_primary')->orderBy('sort_order');
+    }
+
     public function pricings(): HasMany
     {
         // Ties on created_at (same second) fall back to the id, so the
@@ -909,6 +1150,14 @@ class Lead extends Model
     public function isAuSavers(): bool
     {
         return (int) $this->product_id === Product::AU_SAVERS_ID;
+    }
+
+    /**
+     * NFS leads carry the Voice Log section - Product::NFS_ID.
+     */
+    public function isNfs(): bool
+    {
+        return (int) $this->product_id === Product::NFS_ID;
     }
 
     /**

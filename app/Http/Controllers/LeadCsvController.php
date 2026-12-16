@@ -7,6 +7,7 @@ use App\Http\Controllers\Concerns\ScopesProducts;
 use App\Imports\LeadsImport;
 use App\Models\Lead;
 use App\Models\Product;
+use App\Support\RoleLabels;
 use App\Models\User;
 use App\Services\LeadCreationService;
 use App\Services\LeadWorkflowService;
@@ -319,7 +320,7 @@ class LeadCsvController extends Controller
             $names = $assigned->pluck('assignee.name')->unique();
 
             $summary .= ' ' . $assigned->count() . ' assigned to '
-                . ($names->count() === 1 ? $names->first() : "{$names->count()} Account Managers") . '.';
+                . ($names->count() === 1 ? $names->first() : $names->count() . ' ' . RoleLabels::accountManager($product->id) . 's') . '.';
         }
 
         return $summary;
@@ -340,6 +341,8 @@ class LeadCsvController extends Controller
     private function resolveAccountManager(string $value, Product $product, Collection $users, Collection $eligible): array
     {
         $normalise = fn (?string $text) => mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $text)));
+        // NFS calls the role Funding Manager (RoleLabels).
+        $say = fn (string $text) => RoleLabels::apply($text, $product->id);
 
         $needle = $normalise($value);
         $byEmail = filter_var($needle, FILTER_VALIDATE_EMAIL) !== false;
@@ -349,23 +352,23 @@ class LeadCsvController extends Controller
         if ($matches->isEmpty()) {
             return [null, $byEmail
                 ? "No user found with the email address '{$value}'."
-                : "No user found with the name '{$value}'. Enter the Account Manager's exact full name or email address."];
+                : $say("No user found with the name '{$value}'. Enter the Account Manager's exact full name or email address.")];
         }
 
         $managers = $matches->filter(fn (User $user) => $user->isManager());
 
         if ($managers->isEmpty()) {
-            return [null, "'{$value}' is not an Account Manager."];
+            return [null, $say("'{$value}' is not an Account Manager.")];
         }
 
         if ($managers->count() > 1) {
-            return [null, "More than one Account Manager is named '{$value}'. Please use their email address instead."];
+            return [null, $say("More than one Account Manager is named '{$value}'. Please use their email address instead.")];
         }
 
         $manager = $managers->first();
 
         if (!$eligible->contains('id', $manager->id)) {
-            return [null, "'{$value}' is not an active Account Manager for {$product->name}."];
+            return [null, $say("'{$value}' is not an active Account Manager for {$product->name}.")];
         }
 
         return [$manager, null];

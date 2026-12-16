@@ -32,6 +32,10 @@ class LeadAssignment extends Model
     public const ACTION_MOVED_TO_AM = 'moved_to_am';
     public const ACTION_SENT_BACK = 'sent_back';
 
+    // NFS: the Funding Specialist sends a lead MIS sent back (not
+    // qualified) to MIS again - see LeadWorkflowService::resubmitToMis().
+    public const ACTION_RESUBMITTED = 'resubmitted';
+
     /**
      * Pricing review entries - they carry pricing details (decline
      * reasons), so they are only shown to users who can see the
@@ -54,6 +58,7 @@ class LeadAssignment extends Model
         self::ACTION_PROCESS_STARTED => 'Start Process',
         self::ACTION_MOVED_TO_AM => 'Moved to Account Manager',
         self::ACTION_SENT_BACK => 'Sent Back to AE',
+        self::ACTION_RESUBMITTED => 'Resubmitted to MIS',
         self::ACTION_HOLD => 'Put on Hold',
         self::ACTION_LOST => 'Marked Lost',
         self::ACTION_CLOSED => 'Closed',

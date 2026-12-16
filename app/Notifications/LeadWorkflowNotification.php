@@ -44,6 +44,8 @@ class LeadWorkflowNotification extends Notification
     public const EVENT_SENT_BACK_TO_AE = 'sent_back_to_ae';
     public const EVENT_AE_RESPONDED = 'ae_responded';
     public const EVENT_AE_UPDATED_LEAD = 'ae_updated_lead';
+    // NFS: the Funding Specialist resubmitted a lead MIS sent back.
+    public const EVENT_RESUBMITTED = 'resubmitted_to_mis';
     // Someone set the revision stage (Refresh Quotes Requested) by
     // hand - an Account Manager's decline is EVENT_PRICING_DECLINED.
     public const EVENT_REVISION_REQUESTED = 'revision_requested';
@@ -69,6 +71,7 @@ class LeadWorkflowNotification extends Notification
         self::EVENT_SENT_BACK_TO_AE,
         self::EVENT_AE_RESPONDED,
         self::EVENT_AE_UPDATED_LEAD,
+        self::EVENT_RESUBMITTED,
         self::EVENT_REVISION_REQUESTED,
     ];
 
@@ -84,6 +87,7 @@ class LeadWorkflowNotification extends Notification
         self::EVENT_SENT_BACK_TO_AE => 'Lead Sent Back - Action Required',
         self::EVENT_AE_RESPONDED => 'Lead Updated by AE - Review Required',
         self::EVENT_AE_UPDATED_LEAD => 'Lead Edited by AE - Review Required',
+        self::EVENT_RESUBMITTED => 'Lead Resubmitted by AE - Review Required',
         self::EVENT_REVISION_REQUESTED => 'Revision Required - Refresh Quotes Requested',
         self::EVENT_STAGE_CHANGED => 'Lead Stage Updated',
     ];
@@ -113,7 +117,7 @@ class LeadWorkflowNotification extends Notification
         return [
             'type' => self::TYPE,
             'event' => $this->event,
-            'title' => self::TITLES[$this->event],
+            'title' => $this->title(),
             'message' => $this->message($notifiable),
             'lead_id' => $this->lead->id,
             'lead_display_id' => $this->lead->display_id,
@@ -123,18 +127,18 @@ class LeadWorkflowNotification extends Notification
             'status_label' => $this->lead->status_label,
             'actor_id' => $this->actor->id,
             'actor_name' => $this->actor->name,
-            'actor_role' => $this->actor->role?->name,
+            'actor_role' => $this->lead->roleLabel($this->actor),
         ];
     }
 
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject(self::TITLES[$this->event] . ': ' . LeadAssignedNotification::leadLabel($this->lead))
+            ->subject($this->title() . ': ' . LeadAssignedNotification::leadLabel($this->lead))
             ->view('emails.lead-assigned', [
                 'lead' => $this->lead,
-                'badge' => self::TITLES[$this->event],
-                'title' => self::TITLES[$this->event],
+                'badge' => $this->title(),
+                'title' => $this->title(),
                 'messageText' => $this->message($notifiable),
                 'note' => filled($this->note) ? trim($this->note) : null,
                 'url' => route('leads.show', $this->lead),
@@ -142,10 +146,19 @@ class LeadWorkflowNotification extends Notification
             ]);
     }
 
+    /**
+     * The event's title, in the lead's own role names (NFS: "by
+     * Funding Specialist").
+     */
+    private function title(): string
+    {
+        return $this->lead->relabel(self::TITLES[$this->event]);
+    }
+
     private function message($notifiable): string
     {
         $id = "Lead #{$this->lead->display_id}";
-        $role = $this->actor->role?->name;
+        $role = $this->lead->roleLabel($this->actor);
         // Same "Name (Role)" as LeadAssignedNotification.
         $actor = $role ? "{$this->actor->name} ({$role})" : $this->actor->name;
 
@@ -161,10 +174,11 @@ class LeadWorkflowNotification extends Notification
             self::EVENT_SENT_BACK_TO_AE => "{$id} has been sent back to you by {$actor} ({$this->lead->status_label}). Please review the lead, update it and provide the required information.",
             self::EVENT_AE_RESPONDED => "{$id} has been updated by {$actor}. Please review the latest information added to Notes & Documents.",
             self::EVENT_AE_UPDATED_LEAD => "{$actor} has updated {$id}. Please review the changes to the lead.",
+            self::EVENT_RESUBMITTED => "{$actor} has resubmitted {$id} after working on it again. Please review it.",
             self::EVENT_STAGE_CHANGED => "{$actor} updated the stage of {$id}"
                 . ($this->fromStatus ? ' from ' . Lead::statusLabel($this->fromStatus) : '')
                 . " to {$this->lead->status_label}.",
-            self::EVENT_REASSIGNED => "{$actor} reassigned {$id} from you to " . ($this->newOwner?->name ?? 'another Account Manager') . '.',
+            self::EVENT_REASSIGNED => "{$actor} reassigned {$id} from you to " . ($this->newOwner?->name ?? 'another ' . $this->lead->amLabel()) . '.',
         };
     }
 }
