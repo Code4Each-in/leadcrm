@@ -64,7 +64,7 @@ class LeadPublishedNotification extends Notification
             'product_name' => $this->lead->product?->name,
             'actor_id' => $this->actor->id,
             'actor_name' => $this->actor->name,
-            'actor_role' => $this->actor->role?->name,
+            'actor_role' => $this->lead->roleLabel($this->actor),
         ];
 
         // An import summary covers many leads - it has no single lead
@@ -87,7 +87,7 @@ class LeadPublishedNotification extends Notification
             ->subject($this->title() . ': ' . LeadAssignedNotification::leadLabel($this->lead))
             ->view('emails.lead-assigned', [
                 'lead' => $this->lead,
-                'badge' => $this->submittedToPricing() ? 'Submitted to Pricing' : 'Lead Open',
+                'badge' => $this->submittedToPricing() ? 'Submitted to Pricing' : ($this->lead->isNfs() ? 'Assigned to MIS' : 'Lead Open'),
                 'title' => $this->title(),
                 'messageText' => $this->message(),
                 'url' => route('leads.show', $this->lead),
@@ -101,7 +101,19 @@ class LeadPublishedNotification extends Notification
             return $this->count > 1 ? 'Leads Submitted to Pricing' : 'Lead Submitted to Pricing';
         }
 
+        if ($this->lead->isNfs()) {
+            return $this->count > 1 ? 'New Leads Assigned to MIS' : 'New Lead Assigned to MIS';
+        }
+
         return $this->count > 1 ? 'New Leads Open' : 'New Lead Open';
+    }
+
+    /**
+     * Where a published lead now is: Open, or Assigned to MIS on NFS.
+     */
+    private function openLabel(): string
+    {
+        return $this->lead->isNfs() ? \App\Models\Lead::statusLabel(\App\Models\Lead::STATUS_ASSIGNED_TO_MIS) : 'Open';
     }
 
     /**
@@ -119,7 +131,7 @@ class LeadPublishedNotification extends Notification
      */
     private function message(): string
     {
-        $role = $this->actor->role?->name;
+        $role = $this->lead->roleLabel($this->actor);
         $who = $role ? "{$this->actor->name} ({$role})" : $this->actor->name;
         $product = $this->lead->product?->name;
         $for = $product ? " for {$product}" : '';
@@ -130,7 +142,7 @@ class LeadPublishedNotification extends Notification
 
             return $this->submittedToPricing()
                 ? "{$who} imported {$leads}{$for} and submitted " . ($this->count === 1 ? 'it' : 'them') . " to pricing. {$verb} ready for pricing."
-                : "{$who} imported and published {$leads}{$for}. {$verb} now Open.";
+                : "{$who} imported and published {$leads}{$for}. {$verb} now {$this->openLabel()}.";
         }
 
         $name = $this->leadName();
@@ -143,12 +155,12 @@ class LeadPublishedNotification extends Notification
 
             return $this->submittedToPricing()
                 ? "{$who} submitted Multiple Site Lead #{$base}{$label}{$product} to pricing as {$sites}. They are ready for pricing" . $this->assignedSuffix() . '.'
-                : "{$who} published Multiple Site Lead #{$base}{$label}{$product} as {$sites}. They are now Open" . $this->nextStep() . '.';
+                : "{$who} published Multiple Site Lead #{$base}{$label}{$product} as {$sites}. They are now {$this->openLabel()}" . $this->nextStep() . '.';
         }
 
         return $this->submittedToPricing()
             ? "{$who} submitted Lead #{$this->lead->display_id}{$label}{$product} to pricing. It is ready for pricing" . $this->assignedSuffix() . '.'
-            : "{$who} published Lead #{$this->lead->display_id}{$label}{$product}. It is now Open" . $this->nextStep() . '.';
+            : "{$who} published Lead #{$this->lead->display_id}{$label}{$product}. It is now {$this->openLabel()}" . $this->nextStep() . '.';
     }
 
     /**

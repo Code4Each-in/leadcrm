@@ -30,8 +30,11 @@ class NotificationPresenter
         'sent_back_to_ae' => ['mdi-undo-variant', 'orange'],
         'ae_responded' => ['mdi-note-text-outline', 'purple'],
         'ae_updated_lead' => ['mdi-pencil-outline', 'purple'],
+        'resubmitted_to_mis' => ['mdi-send-outline', 'teal'],
         'revision_requested' => ['mdi-cash-refund', 'red'],
         'stage_changed' => ['mdi-stairs', 'purple'],
+        'contract_renewal' => ['mdi-calendar-refresh-outline', 'orange'],
+        'next_review' => ['mdi-calendar-clock', 'purple'],
     ];
 
     public static function present(DatabaseNotification $notification): array

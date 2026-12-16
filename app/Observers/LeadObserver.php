@@ -26,6 +26,14 @@ class LeadObserver
             $lead->status = Lead::STATUS_LEAD_SUBMITTED_TO_PRICING;
         }
 
+        // NFS: a published lead starts with MIS (Assigned to MIS), who
+        // moves it on through their stages.
+        if ($lead->status === Lead::STATUS_PUBLISHED
+            && (!$lead->exists || $lead->isDirty('status'))
+            && $lead->isNfs()) {
+            $lead->status = Lead::STATUS_ASSIGNED_TO_MIS;
+        }
+
         if ($lead->draft_stage !== null && (!$lead->isDraft() || !$lead->requiresPricing())) {
             $lead->draft_stage = null;
         }

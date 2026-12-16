@@ -63,7 +63,8 @@
         @endphp
         <div class="welcome-side {{ $canAddLead ? 'has-action' : '' }}">
             @if($authUser->role)
-                <span class="welcome-role" title="{{ $authUser->role->name }}"><i class="mdi mdi-account-circle"></i><span>{{ $authUser->role->name }}</span></span>
+                @php($dashboardRoleName = \App\Support\RoleLabels::forUserOwnProducts($authUser))
+                <span class="welcome-role" title="{{ $dashboardRoleName }}"><i class="mdi mdi-account-circle"></i><span>{{ $dashboardRoleName }}</span></span>
             @endif
             @if($canAddLead)
                 <a href="{{ route('leads.create') }}" class="welcome-btn"><i class="mdi mdi-plus"></i> Add Lead</a>
