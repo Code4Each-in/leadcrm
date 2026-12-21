@@ -22,6 +22,12 @@
                     <span class="menu-title">Stage Management</span>
                 </a>
             </li>
+            <li class="nav-item {{ request()->routeIs('lenders.*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('lenders.index') }}">
+                    <i class="mdi mdi-bank menu-icon"></i>
+                    <span class="menu-title">Lender Management</span>
+                </a>
+            </li>
             <li class="nav-item {{ Request::is('users*') ? 'active' : '' }}">
                 <a class="nav-link" href="/users">
                     <i class="mdi mdi-account menu-icon icon-head"></i>
