@@ -16,6 +16,7 @@ use App\Http\Controllers\LeadContractController;
 use App\Http\Controllers\LeadVoiceLogController;
 use App\Http\Controllers\LeadQualificationController;
 use App\Http\Controllers\LenderEligibilityController;
+use App\Http\Controllers\LenderController;
 use App\Http\Controllers\LeadNextReviewController;
 use App\Http\Controllers\LeadApplicantController;
 use App\Http\Controllers\LeadPricingCsvController;
@@ -544,6 +545,23 @@ Route::middleware(['auth', 'active', 'session.timeout', 'admin'])->group(functio
 
     Route::delete('/lead-stage-groups/{leadStageGroup}', [LeadStageGroupController::class, 'destroy'])
         ->name('lead-stage-groups.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Lender Management (NFS lenders + Lenders Qualifying Calculator criteria)
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/lenders', [LenderController::class, 'index'])
+        ->name('lenders.index');
+
+    Route::post('/lenders', [LenderController::class, 'store'])
+        ->name('lenders.store');
+
+    Route::put('/lenders/{lender}', [LenderController::class, 'update'])
+        ->name('lenders.update');
+
+    Route::delete('/lenders/{lender}', [LenderController::class, 'destroy'])
+        ->name('lenders.destroy');
 
     /*
     |--------------------------------------------------------------------------
