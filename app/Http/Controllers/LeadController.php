@@ -1004,7 +1004,9 @@ class LeadController extends Controller
         // NFS Submitted / Funded: the lenders to pick from, when this
         // user may move the lead to either stage.
         $lenders = $canUpdateStage && collect($stageOptions)->contains(fn ($stages) => isset($stages[Lead::STATUS_SUBMITTED_TO_LENDERS]) || isset($stages[Lead::STATUS_FUNDED]))
-            ? Lender::ordered()->get(['id', 'name'])
+            // Active lenders, plus the lead's own funded lender if it has been made inactive since.
+            ? Lender::where(fn ($q) => $q->where('is_active', true)->when($lead->funded_lender_id, fn ($q) => $q->orWhere('id', $lead->funded_lender_id)))
+                ->ordered()->get(['id', 'name', 'sort_order'])
             : collect();
 
         // Lenders Qualifying Calculator (NFS) - its own section; at Submitted

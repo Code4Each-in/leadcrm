@@ -1054,7 +1054,7 @@ class Lead extends Model
             return collect();
         }
 
-        return Lender::ordered()->get()->map(fn (Lender $lender) => [
+        return Lender::active()->ordered()->get()->map(fn (Lender $lender) => [
             'lender' => $lender,
             'eligible' => $lender->isEligible(
                 (bool) $this->calc_homeowner,

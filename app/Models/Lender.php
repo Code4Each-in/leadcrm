@@ -18,6 +18,7 @@ class Lender extends Model
         'limited_company_required',
         'min_monthly_turnover',
         'min_trading_months',
+        'is_active',
         'sort_order',
     ];
 
@@ -26,6 +27,7 @@ class Lender extends Model
         'limited_company_required' => 'boolean',
         'min_monthly_turnover' => 'decimal:2',
         'min_trading_months' => 'integer',
+        'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
 
@@ -47,6 +49,21 @@ class Lender extends Model
     public function scopeOrdered($query)
     {
         return $query->orderBy('sort_order')->orderBy('name');
+    }
+
+    /** Lenders still in use - inactive ones are kept only for past leads (Lender Management). */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /** Leads that were submitted to this lender or funded by it - a lender in use can't be deleted. */
+    public function usedByLeadsCount(): int
+    {
+        return Lead::withTrashed()
+            ->where(fn ($q) => $q->where('funded_lender_id', $this->id)
+                ->orWhereHas('submittedLenders', fn ($q) => $q->where('lenders.id', $this->id)))
+            ->count();
     }
 
     public function leads(): BelongsToMany
